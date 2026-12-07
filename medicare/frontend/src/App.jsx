@@ -1,0 +1,88 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, ROLE_HOME, useAuth } from './context/AuthContext';
+import { ToastProvider } from './components/UI';
+import Layout from './components/Layout';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import NotFound from './pages/NotFound';
+import PatientDashboard from './pages/patient/PatientDashboard';
+import FindDoctors from './pages/patient/FindDoctors';
+import DoctorProfile from './pages/patient/DoctorProfile';
+import BookAppointment from './pages/patient/BookAppointment';
+import MyAppointments from './pages/patient/MyAppointments';
+import MyPrescriptions from './pages/patient/MyPrescriptions';
+import Pharmacy from './pages/patient/Pharmacy';
+import LabTests from './pages/patient/LabTests';
+import Profile from './pages/patient/Profile';
+import DoctorDashboard from './pages/doctor/DoctorDashboard';
+import DoctorQueue from './pages/doctor/DoctorQueue';
+import PharmacistDashboard from './pages/pharmacist/PharmacistDashboard';
+import PharmacistMedicines from './pages/pharmacist/PharmacistMedicines';
+import PharmacistOrders from './pages/pharmacist/PharmacistOrders';
+import PharmacistLabs from './pages/pharmacist/PharmacistLabs';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminDoctors from './pages/admin/AdminDoctors';
+import AdminPatients from './pages/admin/AdminPatients';
+import AdminRecords from './pages/admin/AdminRecords';
+
+function Protected({ roles, children }) {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to={ROLE_HOME[user.role] || '/login'} replace />;
+  return children;
+}
+
+function HomeRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={user ? (ROLE_HOME[user.role] || '/login') : '/login'} replace />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <ToastProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<HomeRedirect />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+
+            <Route path="/patient" element={<Protected roles={['PATIENT']}><Layout /></Protected>}>
+              <Route path="dashboard" element={<PatientDashboard />} />
+              <Route path="doctors" element={<FindDoctors />} />
+              <Route path="doctors/:id" element={<DoctorProfile />} />
+              <Route path="book/:doctorId" element={<BookAppointment />} />
+              <Route path="appointments" element={<MyAppointments />} />
+              <Route path="prescriptions" element={<MyPrescriptions />} />
+              <Route path="pharmacy" element={<Pharmacy />} />
+              <Route path="labs" element={<LabTests />} />
+              <Route path="profile" element={<Profile />} />
+            </Route>
+
+            <Route path="/doctor" element={<Protected roles={['DOCTOR']}><Layout /></Protected>}>
+              <Route path="dashboard" element={<DoctorDashboard />} />
+              <Route path="queue" element={<DoctorQueue />} />
+              <Route path="profile" element={<Profile />} />
+            </Route>
+
+            <Route path="/pharmacist" element={<Protected roles={['PHARMACIST']}><Layout /></Protected>}>
+              <Route path="dashboard" element={<PharmacistDashboard />} />
+              <Route path="medicines" element={<PharmacistMedicines />} />
+              <Route path="orders" element={<PharmacistOrders />} />
+              <Route path="labs" element={<PharmacistLabs />} />
+            </Route>
+
+            <Route path="/admin" element={<Protected roles={['ADMIN']}><Layout /></Protected>}>
+              <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="doctors" element={<AdminDoctors />} />
+              <Route path="patients" element={<AdminPatients />} />
+              <Route path="records" element={<AdminRecords />} />
+            </Route>
+
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </ToastProvider>
+    </AuthProvider>
+  );
+}
