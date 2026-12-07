@@ -1,0 +1,170 @@
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import api from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
+import { Card, EmptyState, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
+
+export default function Pharmacy() {
+  const { cart, addToCart, updateCartQty, clearCart } = useAuth();
+  const { toast } = useToast();
+  const [params] = useSearchParams();
+  const rxId = params.get('rx');
+
+  const [meds, setMeds] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const loadMeds = (p = 1) => {
+    setLoading(true);
+    setErr('');
+    api.get('/medicines', { params: { search, page: p } })
+      .then((r) => { setMeds(r.data.data || []); setPage(r.data.page); setTotalPages(r.data.totalPages); })
+      .catch((e) => setErr(e.response?.data?.message || 'Failed to load medicines'))
+      .finally(() => setLoading(false));
+  };
+
+  const loadOrders = () => {
+    api.get('/orders').then((r) => setOrders(r.data.data || [])).catch(() => {});
+  };
+
+  useEffect(() => { loadMeds(1); loadOrders(); }, []);
+
+  const checkout = async () => {
+    if (!cart.length) return;
+    try {
+      await api.post('/orders', {
+        prescription_id: rxId ? Number(rxId) : null,
+        items: cart.map((c) => ({ medicine_id: c.id, qty: c.qty }))
+      });
+      toast('Order placed successfully');
+      clearCart();
+      loadMeds(page);
+      loadOrders();
+    } catch (e) {
+      toast(e.response?.data?.message || 'Checkout failed', 'error');
+    }
+  };
+
+  const total = cart.reduce((s, c) => s + Number(c.price) * c.qty, 0);
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold text-[#0F2A3D]">MediCare Pharmacy</h1>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-4">
+          <Card>
+            <form onSubmit={(e) => { e.preventDefault(); loadMeds(1); }} className="flex gap-2">
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search medicines or category..."
+                className="flex-1 px-3 py-2 rounded-lg border text-sm"
+              />
+              <button className="px-4 py-2 rounded-lg bg-[#0F766E] text-white text-sm font-semibold">Search</button>
+            </form>
+          </Card>
+
+          {err && <ErrorBanner message={err} onRetry={() => loadMeds(1)} />}
+          {loading ? <Skeleton rows={4} /> : !meds.length ? (
+            <EmptyState title="No medicines found" />
+          ) : (
+            <div className="grid sm:grid-cols-2 gap-3">
+              {meds.map((m) => {
+                const disabled = m.out_of_stock || m.expired;
+                return (
+                  <Card key={m.id} className="flex flex-col justify-between gap-3">
+                    <div>
+                      <div className="flex justify-between items-start gap-2">
+                        <h3 className="font-bold text-[#0F2A3D] text-sm">{m.name}</h3>
+                        <span className="font-bold text-[#0F766E] text-sm">₹{m.price}</span>
+                      </div>
+                      <div className="text-xs text-slate-500 mt-0.5">{m.category} • Exp: {m.expiry_date}</div>
+                      <p className="text-xs text-slate-600 mt-1">{m.description}</p>
+                      <div className="flex gap-1.5 mt-2">
+                        {m.expired && <span className="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-semibold">Expired</span>}
+                        {m.out_of_stock && <span className="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-semibold">Out of Stock</span>}
+                        {m.low_stock && !m.expired && <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Low Stock ({m.stock})</span>}
+                        {!m.low_stock && !m.out_of_stock && !m.expired && <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-semibold">In Stock ({m.stock})</span>}
+                      </div>
+                    </div>
+                    <button
+                      disabled={disabled}
+                      onClick={() => { addToCart(m, 1); toast(`Added ${m.name}`); }}
+                      className="w-full py-2 rounded-lg bg-[#0F766E] text-white text-xs font-semibold disabled:bg-slate-200 disabled:text-slate-400"
+                    >
+                      {disabled ? 'Unavailable' : 'Add to Cart'}
+                    </button>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="flex justify-center gap-2">
+              <button disabled={page <= 1} onClick={() => loadMeds(page - 1)} className="px-3 py-1 rounded border text-xs bg-white disabled:opacity-40">Prev</button>
+              <span className="text-xs self-center">Page {page} / {totalPages}</span>
+              <button disabled={page >= totalPages} onClick={() => loadMeds(page + 1)} className="px-3 py-1 rounded border text-xs bg-white disabled:opacity-40">Next</button>
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-4">
+          <Card>
+            <h2 className="text-base font-bold text-[#0F2A3D] mb-3">Cart ({cart.length})</h2>
+            {!cart.length ? (
+              <p className="text-sm text-slate-500">Your cart is empty.</p>
+            ) : (
+              <div className="space-y-3">
+                {cart.map((c) => (
+                  <div key={c.id} className="flex items-center justify-between gap-2 text-xs border-b pb-2">
+                    <div>
+                      <div className="font-semibold text-[#0F2A3D]">{c.name}</div>
+                      <div className="text-slate-500">₹{c.price} each</div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button onClick={() => updateCartQty(c.id, c.qty - 1)} className="w-6 h-6 rounded border">-</button>
+                      <span className="w-5 text-center font-semibold">{c.qty}</span>
+                      <button onClick={() => updateCartQty(c.id, c.qty + 1)} className="w-6 h-6 rounded border">+</button>
+                    </div>
+                  </div>
+                ))}
+                <div className="flex justify-between font-bold text-sm pt-1">
+                  <span>Total</span>
+                  <span>₹{total.toFixed(2)}</span>
+                </div>
+                <button onClick={checkout} className="w-full py-2.5 rounded-lg bg-[#0F766E] text-white text-sm font-semibold">
+                  Checkout
+                </button>
+              </div>
+            )}
+          </Card>
+
+          <Card>
+            <h2 className="text-base font-bold text-[#0F2A3D] mb-3">Recent Orders</h2>
+            {!orders.length ? (
+              <p className="text-xs text-slate-500">No orders yet.</p>
+            ) : (
+              <div className="space-y-2.5">
+                {orders.map((o) => (
+                  <div key={o.id} className="p-2.5 rounded-lg bg-slate-50 text-xs space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="font-bold">Order #{o.id}</span>
+                      <StatusPill status={o.status} />
+                    </div>
+                    <div className="text-slate-600">Total: ₹{o.total_amount} • {(o.items || []).map((i) => `${i.medicine_name} x${i.qty}`).join(', ')}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
