@@ -1,10 +1,10 @@
-## 🏥 MediCare — Smart Hospital & Pharmacy Management System
+# 🏥 MediCare — Smart Hospital & Pharmacy Management System
 
 A role-based, Full-stack Hospital & Pharmacy Management System web application where patients book doctors, doctors run their daily queue and write prescriptions, pharmacists manage medicine stock and orders, and admins monitor the whole hospital on a live dashboard.
 
 All data comes from a real PostgreSQL database through authenticated REST APIs. Nothing is hard-coded in the frontend.
 
-# 📌 Problem Statement
+## 📌 Problem Statement
 Many hospitals and clinics still run on paper, phone calls and WhatsApp:
 
 Problem	Who feels it
