@@ -1,3 +1,79 @@
-# MediCare
+# MediCare — Hospital & Pharmacy Full-Stack Application
 
-Full-stack Hospital & Pharmacy Management System.
+A role-based hospital and pharmacy platform supporting **Patients**, **Doctors**, **Pharmacists**, and **Admins**.
+
+## Tech Stack & Versions
+- **Frontend**: React 18, Vite 7, Tailwind CSS 3, React Router 6, Axios, Recharts, react-hook-form
+- **Backend**: Node.js v20+, Express 4, JWT (`jsonwebtoken`), `bcrypt`, `pg` (raw SQL), `cors`
+- **Database**: PostgreSQL 15
+
+## 10-Minute Setup
+
+### 1. Database Restore (or Fresh Seed)
+Option A — Restore from dump:
+```powershell
+psql -U postgres -c "CREATE DATABASE medicare;"
+psql -U postgres -d medicare -f medicare/database/medicare_dump.sql
+```
+*(With Docker `postgres:15`: `docker exec -i medicare-pg psql -U postgres -d medicare < medicare/database/medicare_dump.sql`)*
+
+Option B — Fresh schema + Node bcrypt seed:
+```powershell
+cd medicare/backend
+npm run seed
+```
+
+### 2. Backend (`http://localhost:5000`)
+```powershell
+cd medicare/backend
+copy .env.example .env
+npm install
+npm start
+```
+Environment variables (`medicare/backend/.env`):
+- `PORT=5000`
+- `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/medicare`
+- `JWT_SECRET=<your-secret>`
+- `CORS_ORIGIN=http://localhost:5173`
+
+### 3. Frontend (`http://localhost:5173`)
+```powershell
+cd medicare/frontend
+copy .env.example .env
+npm install
+npm run dev
+```
+
+## Demo Logins
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@medicare.in` | `admin123` |
+| Doctor | `dr.rao@medicare.in` | `doctor123` |
+| Patient | `priya@medicare.in` | `patient123` |
+| Pharmacist | `pharma@medicare.in` | `pharma123` |
+
+## Folder Structure
+```text
+medicare/
+  backend/      # Express API, JWT auth, raw SQL routes
+  frontend/     # React + Vite + Tailwind SPA
+  database/     # schema.sql, seed.js, medicare_dump.sql
+  docs/         # api.md (ER + endpoints), smoke.js
+README.md
+```
+
+## Key Features
+- **Patient Portal**: Symptom-aware doctor search & filters, slot booking with double-booking prevention, appointment reschedule/cancel, digital prescriptions (print + one-click order), pharmacy cart & checkout, diagnostic lab tests, profile & doctor reviews.
+- **Doctor Portal**: Today's patient queue, mark Complete/No-show, write multi-item prescriptions, order lab tests.
+- **Pharmacist Portal**: Medicines inventory CRUD with low-stock/out-of-stock/expired alerts, order fulfilment, lab report status updates.
+- **Admin Portal**: Hospital KPIs, 7-day appointment bar chart, department distribution donut, doctor/patient account activation, CSV export.
+
+## Edge Cases Handled
+- **Simultaneous Booking**: Enforced via PostgreSQL partial unique index `(doctor_id, appointment_date, slot_time) WHERE status <> 'CANCELLED'` plus `23505` error handling returning `409 Slot already booked`, and overlap check per patient.
+- **Deactivated Doctor After Booking**: Existing appointments remain visible in history, while new bookings/reschedules against deactivated/unavailable doctors are rejected (`400`) and deactivated doctors are excluded from search.
+- **Soft-Deleted Medicine**: Setting `is_active = FALSE` hides the medicine from new catalog searches and rejects new orders while preserving historical `prescription_items` and `order_items` foreign keys.
+- **Account Deletion vs History**: Accounts use `is_active` deactivation rather than hard deletion, preserving medical prescriptions, appointments, and billing audit history.
+
+## Limitations
+- Lab reports generate a minimal valid PDF dynamically rather than storing files in external object storage.
+- Forgot-password is a UI stub without SMTP email delivery.
