@@ -3,24 +3,18 @@ import { Link, useParams } from 'react-router-dom';
 import api from '../../api/client';
 import { Card, ErrorBanner, Skeleton, useToast } from '../../components/UI';
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
-function getUpcomingDays(count = 14) {
-  const list = [];
-  for (let i = 0; i < count; i++) {
-    const d = new Date();
-    d.setDate(d.getDate() + i);
-    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    list.push({ iso, dayName: DAYS[d.getDay()], label: d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) });
-  }
-  return list;
+function getMonthKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
 export default function BookAppointment() {
   const { doctorId } = useParams();
   const { toast } = useToast();
   const [doc, setDoc] = useState(null);
-  const [days] = useState(() => getUpcomingDays(14));
+  const [month, setMonth] = useState(() => getMonthKey(new Date()));
+  const [calDays, setCalDays] = useState([]);
   const [selectedDate, setSelectedDate] = useState('');
   const [slots, setSlots] = useState([]);
   const [selectedSlot, setSelectedSlot] = useState('');
@@ -30,12 +24,21 @@ export default function BookAppointment() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    api.get(`/doctors/${doctorId}`).then((r) => {
-      setDoc(r.data);
-      const firstOpen = days.find((d) => d.dayName.toLowerCase() !== String(r.data.weekly_off).toLowerCase());
-      if (firstOpen) setSelectedDate(firstOpen.iso);
-    }).catch((e) => setErr(e.response?.data?.message || 'Doctor not found'));
+    api.get(`/doctors/${doctorId}`).then((r) => setDoc(r.data)).catch((e) => setErr(e.response?.data?.message || 'Doctor not found'));
   }, [doctorId]);
+
+  useEffect(() => {
+    api.get(`/doctors/${doctorId}/calendar`, { params: { month } })
+      .then((r) => {
+        const days = r.data.days || [];
+        setCalDays(days);
+        if (!selectedDate || !selectedDate.startsWith(month)) {
+          const firstOpen = days.find((d) => !d.isPast && !d.isOff && !d.fullyBooked);
+          if (firstOpen) setSelectedDate(firstOpen.date);
+        }
+      })
+      .catch(() => setCalDays([]));
+  }, [doctorId, month]);
 
   useEffect(() => {
     if (!selectedDate) return;
@@ -44,6 +47,12 @@ export default function BookAppointment() {
       .then((r) => setSlots(r.data.slots || []))
       .catch(() => setSlots([]));
   }, [doctorId, selectedDate]);
+
+  const shiftMonth = (delta) => {
+    const [y, m] = month.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    setMonth(getMonthKey(d));
+  };
 
   const confirmBooking = async () => {
     if (!selectedDate || !selectedSlot) return toast('Select a date and slot', 'error');
@@ -58,7 +67,7 @@ export default function BookAppointment() {
       setBookingId(data.id);
       toast(`Appointment #${data.id} confirmed!`);
     } catch (e) {
-      toast(e.response?.data?.message || 'Booking failed', 'error');
+      toast(e.response?.data?.message || 'Slot booked, please pick another', 'error');
       api.get(`/doctors/${doctorId}/slots`, { params: { date: selectedDate } }).then((r) => setSlots(r.data.slots || []));
     } finally {
       setSubmitting(false);
@@ -72,99 +81,132 @@ export default function BookAppointment() {
     return (
       <Card className="max-w-lg mx-auto text-center py-10 space-y-3">
         <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl font-bold">✓</div>
-        <h2 className="text-xl font-bold text-[#0F2A3D]">Appointment Confirmed</h2>
+        <h2 className="text-xl font-bold text-slate-800">Appointment Confirmed</h2>
         <p className="text-sm text-slate-600">Appointment ID: <strong className="text-[#0F766E]">#{bookingId}</strong></p>
         <p className="text-sm text-slate-600">{doc.name} ({doc.specialization}) on {selectedDate} at {selectedSlot}</p>
         <div className="pt-3 flex justify-center gap-3">
-          <Link to="/patient/appointments" className="px-4 py-2 rounded-lg bg-[#0F766E] text-white text-sm font-semibold">My Appointments</Link>
-          <Link to="/patient/dashboard" className="px-4 py-2 rounded-lg border text-sm font-semibold">Dashboard</Link>
+          <Link to="/patient/appointments" className="px-4 py-2 rounded-lg bg-[#0F766E] text-white text-xs font-semibold">My Appointments</Link>
+          <Link to="/patient/dashboard" className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold">Dashboard</Link>
         </div>
       </Card>
     );
   }
 
+  const [yr, mo] = month.split('-').map(Number);
+  const monthLabel = new Date(yr, mo - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const firstDayMon = (new Date(yr, mo - 1, 1).getDay() + 6) % 7;
+
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-[#0F2A3D]">Book with {doc.name}</h1>
-        <p className="text-sm text-[#0F766E] font-medium">{doc.specialization} • ₹{doc.consultation_fee} • Weekly Off: {doc.weekly_off}</p>
+        <h1 className="text-2xl font-bold text-slate-800">Book Appointment — {doc.name}, {doc.specialization}</h1>
+        <p className="text-xs text-slate-500 mt-0.5">Step 2 of 3 • Select date &amp; time slot • Available slots are fetched from backend</p>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <Card>
-          <h2 className="text-sm font-bold text-[#0F2A3D] mb-3">1. Select Date</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {days.map((d) => {
-              const isOff = d.dayName.toLowerCase() === String(doc.weekly_off).toLowerCase();
-              const active = selectedDate === d.iso;
-              return (
-                <button
-                  key={d.iso}
-                  disabled={isOff}
-                  onClick={() => setSelectedDate(d.iso)}
-                  className={`p-2.5 rounded-lg border text-xs font-medium text-left transition ${
-                    isOff
-                      ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                      : active
-                      ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                      : 'hover:bg-[#F0FDFA] border-slate-200'
-                  }`}
-                >
-                  <div>{d.label}</div>
-                  {isOff && <div className="text-[10px]">Off</div>}
-                </button>
-              );
-            })}
-          </div>
-        </Card>
+        <div className="bg-[#F0FDFA] rounded-xl border border-teal-100 p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-bold text-slate-800 text-sm">{monthLabel}</h2>
+              <div className="flex gap-1.5">
+                <button type="button" onClick={() => shiftMonth(-1)} className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs">&lt;</button>
+                <button type="button" onClick={() => shiftMonth(1)} className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs">&gt;</button>
+              </div>
+            </div>
 
-        <Card>
-          <h2 className="text-sm font-bold text-[#0F2A3D] mb-3">2. Select Time Slot ({selectedDate})</h2>
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-            {slots.map((s) => {
-              const active = selectedSlot === s.time;
-              return (
-                <button
-                  key={s.time}
-                  disabled={!s.available}
-                  onClick={() => setSelectedSlot(s.time)}
-                  className={`py-2 px-2 rounded-lg text-xs font-semibold border transition ${
-                    !s.available
-                      ? 'bg-slate-200 text-slate-400 border-slate-200 cursor-not-allowed'
-                      : active
-                      ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                      : 'bg-white hover:bg-[#F0FDFA] border-slate-200 text-[#0F2A3D]'
-                  }`}
-                >
-                  {s.time}
-                </button>
-              );
-            })}
+            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-500 mb-2">
+              {WEEKDAYS.map((w) => <div key={w}>{w}</div>)}
+            </div>
+
+            <div className="grid grid-cols-7 gap-1.5">
+              {Array.from({ length: firstDayMon }).map((_, i) => <div key={`e-${i}`} />)}
+              {calDays.map((d) => {
+                const dayNum = Number(d.date.slice(-2));
+                const disabled = d.isPast || d.isOff;
+                const active = selectedDate === d.date;
+                return (
+                  <button
+                    key={d.date}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => setSelectedDate(d.date)}
+                    className={`w-9 h-9 mx-auto rounded-full text-xs font-semibold transition flex items-center justify-center ${
+                      disabled
+                        ? 'bg-slate-200/70 text-slate-400 cursor-not-allowed'
+                        : active
+                        ? 'bg-[#0F766E] text-white shadow-sm'
+                        : d.fullyBooked
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-white text-slate-800 hover:bg-teal-100 border border-teal-200'
+                    }`}
+                  >
+                    {dayNum}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="mt-4">
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Reason for Visit</label>
+          <div className="flex flex-wrap gap-4 mt-5 pt-3 border-t border-teal-100 text-[11px] text-slate-600">
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#0F766E]" /> Selected</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-200" /> Fully booked</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-white border border-teal-400" /> Available</span>
+          </div>
+        </div>
+
+        <Card className="flex flex-col justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-bold text-slate-800 mb-3">Available Slots — {selectedDate || 'Select date'}</h2>
+            <div className="grid grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1">
+              {slots.map((s) => {
+                const active = selectedSlot === s.time;
+                return (
+                  <button
+                    key={s.time}
+                    type="button"
+                    disabled={!s.available}
+                    onClick={() => setSelectedSlot(s.time)}
+                    className={`py-2.5 px-3 rounded-lg text-xs font-semibold border transition flex items-center justify-between ${
+                      !s.available
+                        ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                        : active
+                        ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                        : 'bg-white text-[#0F766E] border-[#0F766E] hover:bg-[#F0FDFA]'
+                    }`}
+                  >
+                    <span>{s.time}</span>
+                    {s.booked && <span className="text-[10px] font-medium">Booked</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Reason for visit</label>
             <input
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Routine checkup, persistent headache..."
-              className="w-full px-3 py-2 rounded-lg border text-sm"
+              placeholder="e.g. Chest pain since 2 days..."
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#0F766E]"
             />
           </div>
         </Card>
       </div>
 
       <div className="bg-[#0F2A3D] text-white rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="text-sm">
-          <span className="text-slate-300">Summary:</span>{' '}
-          <strong>{doc.name}</strong> • {selectedDate || '-'} • <strong>{selectedSlot || 'Select a slot'}</strong> • Fee: ₹{doc.consultation_fee}
+        <div>
+          <div className="text-sm font-semibold">
+            Summary: {doc.name} • {selectedDate || '-'}, {selectedSlot || 'Pick a slot'} • ₹{doc.consultation_fee}
+          </div>
+          <div className="text-xs text-slate-300 mt-0.5">You will receive confirmation immediately. Backend blocks double-booking.</div>
         </div>
         <button
           disabled={submitting || !selectedSlot}
           onClick={confirmBooking}
-          className="px-6 py-2.5 rounded-lg bg-[#14B8A6] hover:bg-teal-400 text-[#0F2A3D] font-bold text-sm disabled:opacity-50"
+          className="px-6 py-2.5 rounded-lg bg-[#14B8A6] hover:bg-teal-400 text-[#0F2A3D] font-bold text-xs disabled:opacity-50"
         >
-          {submitting ? 'Confirming...' : 'Confirm Appointment'}
+          {submitting ? 'Confirming...' : 'Confirm Booking ->'}
         </button>
       </div>
     </div>
