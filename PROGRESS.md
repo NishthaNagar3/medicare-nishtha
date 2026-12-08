@@ -1,3 +1,3 @@
-DONE: All slices 1-8 complete (DB schema/seed/dump, full backend+frontend, smoke tests & restore verified)
-NEXT: Final git push and repo visibility check
-NOTES: PostgreSQL 15 running in WSL2 Ubuntu (port 5432); winget EDB installer cancelled due to UAC prompt
+DONE: Slices 1-8 built, smoke tests passed, full PDF gap audit written to MEDICARE_CONTEXT.md
+NEXT: Fix medicare_dump.sql (UTF-8 + no \restrict), patch backend rules, finish leftover UI features, add screenshots
+NOTES: Always read and update MEDICARE_CONTEXT.md before session limits or after each step
