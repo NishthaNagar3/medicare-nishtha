@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
-import { Card, EmptyState, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
+import { Button, Card, EmptyState, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
 
 export default function PharmacistLabs() {
   const { toast } = useToast();
   const [bookings, setBookings] = useState([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
   const load = () => {
     setLoading(true);
     setErr('');
-    api.get('/lab-bookings')
+    api.get('/lab-bookings', { params: { search } })
       .then((r) => setBookings(r.data.data || []))
       .catch((e) => setErr(e.response?.data?.message || 'Failed to load lab bookings'))
       .finally(() => setLoading(false));
@@ -31,29 +32,38 @@ export default function PharmacistLabs() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold text-[#0F2A3D]">Lab Bookings Management</h1>
+      <div>
+        <h1 className="text-2xl font-bold text-slate-800">Lab Bookings Management</h1>
+        <p className="text-sm text-slate-500">Update sample collection and report readiness status</p>
+      </div>
+      <Card>
+        <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search test or patient..." className="flex-1 px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+          <Button type="submit">Search</Button>
+        </form>
+      </Card>
       {err && <ErrorBanner message={err} onRetry={load} />}
-      {loading ? <Skeleton rows={3} /> : !bookings.length ? <EmptyState title="No lab bookings" /> : (
+      {loading ? <Skeleton rows={3} /> : !bookings.length ? <EmptyState icon="🧪" title="No lab bookings" /> : (
         <div className="space-y-3">
           {bookings.map((b) => (
             <Card key={b.id} className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-[#0F2A3D]">#{b.id} • {b.test_name}</span>
+                  <span className="font-bold text-slate-800">#{b.id} • {b.test_name}</span>
                   <StatusPill status={b.status} />
                 </div>
                 <div className="text-xs text-slate-500 mt-1">Patient: {b.patient_name} • Date: {b.booking_date}</div>
               </div>
               <div className="flex gap-2">
                 {b.status === 'BOOKED' && (
-                  <button onClick={() => updateStatus(b.id, 'SAMPLE_COLLECTED')} className="px-3 py-1.5 rounded-lg border text-xs font-semibold">
+                  <Button variant="secondary" onClick={() => updateStatus(b.id, 'SAMPLE_COLLECTED')}>
                     Mark Sample Collected
-                  </button>
+                  </Button>
                 )}
                 {b.status !== 'REPORT_READY' && (
-                  <button onClick={() => updateStatus(b.id, 'REPORT_READY')} className="px-3 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-semibold">
-                    Upload / Mark Report Ready
-                  </button>
+                  <Button onClick={() => updateStatus(b.id, 'REPORT_READY')}>
+                    Mark Report Ready
+                  </Button>
                 )}
               </div>
             </Card>

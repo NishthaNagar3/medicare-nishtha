@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
-import { Card, EmptyState, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
+import { Button, Card, EmptyState, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
 
 export default function PharmacistOrders() {
   const { toast } = useToast();
   const [orders, setOrders] = useState([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
   const load = () => {
     setLoading(true);
     setErr('');
-    api.get('/orders')
+    api.get('/orders', { params: { search } })
       .then((r) => setOrders(r.data.data || []))
       .catch((e) => setErr(e.response?.data?.message || 'Failed to load orders'))
       .finally(() => setLoading(false));
@@ -31,15 +32,24 @@ export default function PharmacistOrders() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold text-[#0F2A3D]">Pharmacy Orders</h1>
+      <div>
+        <h1 className="text-2xl font-bold text-slate-800">Pharmacy Orders</h1>
+        <p className="text-sm text-slate-500">Fulfil pending medicine orders or cancel to restore stock</p>
+      </div>
+      <Card>
+        <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by patient or order ID..." className="flex-1 px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+          <Button type="submit">Search</Button>
+        </form>
+      </Card>
       {err && <ErrorBanner message={err} onRetry={load} />}
-      {loading ? <Skeleton rows={3} /> : !orders.length ? <EmptyState title="No orders found" /> : (
+      {loading ? <Skeleton rows={3} /> : !orders.length ? <EmptyState icon="📦" title="No orders found" /> : (
         <div className="space-y-3">
           {orders.map((o) => (
             <Card key={o.id} className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-[#0F2A3D]">Order #{o.id} • {o.patient_name}</span>
+                  <span className="font-bold text-slate-800">Order #{o.id} • {o.patient_name}</span>
                   <StatusPill status={o.status} />
                 </div>
                 <div className="text-xs text-slate-500 mt-1">
@@ -48,12 +58,8 @@ export default function PharmacistOrders() {
               </div>
               {o.status === 'PENDING' && (
                 <div className="flex gap-2">
-                  <button onClick={() => updateStatus(o.id, 'DELIVERED')} className="px-3.5 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-semibold">
-                    Mark Delivered
-                  </button>
-                  <button onClick={() => updateStatus(o.id, 'CANCELLED')} className="px-3.5 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">
-                    Cancel
-                  </button>
+                  <Button onClick={() => updateStatus(o.id, 'DELIVERED')}>Mark Delivered</Button>
+                  <Button variant="danger" onClick={() => updateStatus(o.id, 'CANCELLED')}>Cancel</Button>
                 </div>
               )}
             </Card>
