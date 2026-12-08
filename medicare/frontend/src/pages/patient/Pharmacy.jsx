@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
-import { Card, EmptyState, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
+import { Button, Card, EmptyState, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
 
 export default function Pharmacy() {
   const { cart, addToCart, updateCartQty, clearCart } = useAuth();
@@ -53,7 +53,10 @@ export default function Pharmacy() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-[#0F2A3D]">MediCare Pharmacy</h1>
+      <div>
+        <h1 className="text-2xl font-bold text-slate-800">MediCare Pharmacy</h1>
+        <p className="text-sm text-slate-500">Stock is validated and decremented atomically on checkout</p>
+      </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
@@ -63,15 +66,15 @@ export default function Pharmacy() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search medicines or category..."
-                className="flex-1 px-3 py-2 rounded-lg border text-sm"
+                className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 text-sm"
               />
-              <button className="px-4 py-2 rounded-lg bg-[#0F766E] text-white text-sm font-semibold">Search</button>
+              <Button type="submit">Search</Button>
             </form>
           </Card>
 
           {err && <ErrorBanner message={err} onRetry={() => loadMeds(1)} />}
           {loading ? <Skeleton rows={4} /> : !meds.length ? (
-            <EmptyState title="No medicines found" />
+            <EmptyState icon="💊" title="No medicines found" />
           ) : (
             <div className="grid sm:grid-cols-2 gap-3">
               {meds.map((m) => {
@@ -80,25 +83,29 @@ export default function Pharmacy() {
                   <Card key={m.id} className="flex flex-col justify-between gap-3">
                     <div>
                       <div className="flex justify-between items-start gap-2">
-                        <h3 className="font-bold text-[#0F2A3D] text-sm">{m.name}</h3>
+                        <h3 className="font-bold text-slate-800 text-sm">{m.name}</h3>
                         <span className="font-bold text-[#0F766E] text-sm">₹{m.price}</span>
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5">{m.category} • Exp: {m.expiry_date}</div>
                       <p className="text-xs text-slate-600 mt-1">{m.description}</p>
                       <div className="flex gap-1.5 mt-2">
-                        {m.expired && <span className="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-semibold">Expired</span>}
-                        {m.out_of_stock && <span className="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-semibold">Out of Stock</span>}
-                        {m.low_stock && !m.expired && <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Low Stock ({m.stock})</span>}
-                        {!m.low_stock && !m.out_of_stock && !m.expired && <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-semibold">In Stock ({m.stock})</span>}
+                        {m.expired && <StatusPill status="EXPIRED" />}
+                        {m.out_of_stock && <StatusPill status="OUT_OF_STOCK" />}
+                        {m.low_stock && !m.expired && <StatusPill status="LOW_STOCK" />}
+                        {!m.low_stock && !m.out_of_stock && !m.expired && (
+                          <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">
+                            In Stock ({m.stock})
+                          </span>
+                        )}
                       </div>
                     </div>
-                    <button
+                    <Button
                       disabled={disabled}
                       onClick={() => { addToCart(m, 1); toast(`Added ${m.name}`); }}
-                      className="w-full py-2 rounded-lg bg-[#0F766E] text-white text-xs font-semibold disabled:bg-slate-200 disabled:text-slate-400"
+                      className="w-full"
                     >
                       {disabled ? 'Unavailable' : 'Add to Cart'}
-                    </button>
+                    </Button>
                   </Card>
                 );
               })}
@@ -107,24 +114,24 @@ export default function Pharmacy() {
 
           {totalPages > 1 && (
             <div className="flex justify-center gap-2">
-              <button disabled={page <= 1} onClick={() => loadMeds(page - 1)} className="px-3 py-1 rounded border text-xs bg-white disabled:opacity-40">Prev</button>
-              <span className="text-xs self-center">Page {page} / {totalPages}</span>
-              <button disabled={page >= totalPages} onClick={() => loadMeds(page + 1)} className="px-3 py-1 rounded border text-xs bg-white disabled:opacity-40">Next</button>
+              <Button variant="secondary" disabled={page <= 1} onClick={() => loadMeds(page - 1)}>Prev</Button>
+              <span className="text-xs self-center font-semibold text-slate-600">Page {page} / {totalPages}</span>
+              <Button variant="secondary" disabled={page >= totalPages} onClick={() => loadMeds(page + 1)}>Next</Button>
             </div>
           )}
         </div>
 
         <div className="space-y-4">
           <Card>
-            <h2 className="text-base font-bold text-[#0F2A3D] mb-3">Cart ({cart.length})</h2>
+            <h2 className="text-base font-bold text-slate-800 mb-3">Cart ({cart.length})</h2>
             {!cart.length ? (
               <p className="text-sm text-slate-500">Your cart is empty.</p>
             ) : (
               <div className="space-y-3">
                 {cart.map((c) => (
-                  <div key={c.id} className="flex items-center justify-between gap-2 text-xs border-b pb-2">
+                  <div key={c.id} className="flex items-center justify-between gap-2 text-xs border-b border-slate-100 pb-2">
                     <div>
-                      <div className="font-semibold text-[#0F2A3D]">{c.name}</div>
+                      <div className="font-semibold text-slate-800">{c.name}</div>
                       <div className="text-slate-500">₹{c.price} each</div>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -134,19 +141,19 @@ export default function Pharmacy() {
                     </div>
                   </div>
                 ))}
-                <div className="flex justify-between font-bold text-sm pt-1">
+                <div className="flex justify-between font-bold text-sm pt-1 text-slate-800">
                   <span>Total</span>
                   <span>₹{total.toFixed(2)}</span>
                 </div>
-                <button onClick={checkout} className="w-full py-2.5 rounded-lg bg-[#0F766E] text-white text-sm font-semibold">
-                  Checkout
-                </button>
+                <Button variant="navy" onClick={checkout} className="w-full py-2.5">
+                  Checkout -&gt;
+                </Button>
               </div>
             )}
           </Card>
 
           <Card>
-            <h2 className="text-base font-bold text-[#0F2A3D] mb-3">Recent Orders</h2>
+            <h2 className="text-base font-bold text-slate-800 mb-3">Recent Orders</h2>
             {!orders.length ? (
               <p className="text-xs text-slate-500">No orders yet.</p>
             ) : (
@@ -154,10 +161,10 @@ export default function Pharmacy() {
                 {orders.map((o) => (
                   <div key={o.id} className="p-2.5 rounded-lg bg-slate-50 text-xs space-y-1">
                     <div className="flex justify-between items-center">
-                      <span className="font-bold">Order #{o.id}</span>
+                      <span className="font-bold text-slate-800">Order #{o.id}</span>
                       <StatusPill status={o.status} />
                     </div>
-                    <div className="text-slate-600">Total: ₹{o.total_amount} • {(o.items || []).map((i) => `${i.medicine_name} x${i.qty}`).join(', ')}</div>
+                    <div className="text-slate-600">₹{o.total_amount} • {(o.items || []).map((i) => `${i.medicine_name} x${i.qty}`).join(', ')}</div>
                   </div>
                 ))}
               </div>

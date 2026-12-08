@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
-import { Card, EmptyState, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
+import { Avatar, Button, Card, EmptyState, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
 
 export default function MyAppointments() {
   const { toast } = useToast();
   const [appts, setAppts] = useState([]);
   const [tab, setTab] = useState('upcoming');
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
   const [resched, setResched] = useState(null);
@@ -17,7 +18,7 @@ export default function MyAppointments() {
   const load = () => {
     setLoading(true);
     setErr('');
-    api.get('/appointments', { params: { page: 1 } })
+    api.get('/appointments', { params: { search, page: 1 } })
       .then((r) => setAppts(r.data.data || []))
       .catch((e) => setErr(e.response?.data?.message || 'Failed to load appointments'))
       .finally(() => setLoading(false));
@@ -63,14 +64,17 @@ export default function MyAppointments() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-[#0F2A3D]">My Appointments</h1>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800">My Appointments</h1>
+          <p className="text-sm text-slate-500">Manage upcoming visits, reschedules, and past consultations</p>
+        </div>
         <div className="flex gap-2">
           {['upcoming', 'past'].map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`px-4 py-2 rounded-lg text-xs font-semibold capitalize ${
-                tab === t ? 'bg-[#0F766E] text-white' : 'bg-white text-slate-600 border'
+                tab === t ? 'bg-[#0F766E] text-white' : 'bg-white text-slate-600 border border-slate-200'
               }`}
             >
               {t}
@@ -79,41 +83,50 @@ export default function MyAppointments() {
         </div>
       </div>
 
+      <Card>
+        <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by doctor, specialization, or reason..."
+            className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 text-sm"
+          />
+          <Button type="submit">Search</Button>
+        </form>
+      </Card>
+
       {err && <ErrorBanner message={err} onRetry={load} />}
       {loading ? <Skeleton rows={3} /> : !filtered.length ? (
-        <EmptyState title={`No ${tab} appointments`} sub="Book a doctor to get started." />
+        <EmptyState icon="📅" title={`No ${tab} appointments`} sub="Book a doctor to get started." />
       ) : (
         <div className="space-y-3">
           {filtered.map((a) => (
             <Card key={a.id} className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-[#0F2A3D]">#{a.id} • {a.doctor_name}</span>
-                  <StatusPill status={a.status} />
+              <div className="flex items-center gap-3.5">
+                <Avatar name={a.doctor_name} />
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-slate-800">#{a.id} • {a.doctor_name}</span>
+                    <StatusPill status={a.status} />
+                  </div>
+                  <div className="text-xs font-semibold text-[#0F766E] mt-0.5">{a.specialization}</div>
+                  <div className="text-xs text-slate-500 mt-1">{a.appointment_date} at {a.slot_time} • {a.reason || 'Consultation'}</div>
                 </div>
-                <div className="text-xs font-semibold text-[#0F766E] mt-0.5">{a.specialization}</div>
-                <div className="text-sm text-slate-600 mt-1">{a.appointment_date} at {a.slot_time} • {a.reason || 'Consultation'}</div>
               </div>
               <div className="flex gap-2">
                 {a.prescription_id && (
-                  <Link to="/patient/prescriptions" className="px-3 py-1.5 rounded-lg bg-[#F0FDFA] text-[#0F766E] text-xs font-semibold">
+                  <Link to="/patient/prescriptions" className="px-3.5 py-2 rounded-lg bg-[#F0FDFA] text-[#0F766E] text-xs font-semibold">
                     View Rx
                   </Link>
                 )}
                 {a.status === 'CONFIRMED' && (
                   <>
-                    <button
-                      onClick={() => { setResched(a); setNewDate(a.appointment_date); setNewSlot(''); }}
-                      className="px-3 py-1.5 rounded-lg border text-xs font-semibold text-[#0F2A3D]"
-                    >
+                    <Button variant="secondary" onClick={() => { setResched(a); setNewDate(a.appointment_date); setNewSlot(''); }}>
                       Reschedule
-                    </button>
-                    <button
-                      onClick={() => cancelAppt(a.id)}
-                      className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-semibold"
-                    >
+                    </Button>
+                    <Button variant="danger" onClick={() => cancelAppt(a.id)}>
                       Cancel
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
@@ -125,7 +138,7 @@ export default function MyAppointments() {
       {resched && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
           <Card className="w-full max-w-md space-y-4">
-            <h3 className="text-lg font-bold text-[#0F2A3D]">Reschedule Appointment #{resched.id}</h3>
+            <h3 className="text-lg font-bold text-slate-800">Reschedule Appointment #{resched.id}</h3>
             <div>
               <label className="block text-xs font-semibold mb-1">New Date</label>
               <input type="date" value={newDate} min={today} onChange={(e) => setNewDate(e.target.value)} className="w-full px-3 py-2 rounded-lg border text-sm" />
@@ -137,7 +150,7 @@ export default function MyAppointments() {
                   <button
                     key={s.time}
                     onClick={() => setNewSlot(s.time)}
-                    className={`py-1.5 rounded border text-xs font-semibold ${newSlot === s.time ? 'bg-[#0F766E] text-white' : 'bg-white'}`}
+                    className={`py-1.5 rounded-lg border text-xs font-semibold ${newSlot === s.time ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white'}`}
                   >
                     {s.time}
                   </button>
@@ -145,10 +158,8 @@ export default function MyAppointments() {
               </div>
             </div>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setResched(null)} className="px-4 py-2 rounded-lg border text-xs font-semibold">Close</button>
-              <button disabled={!newSlot} onClick={submitReschedule} className="px-4 py-2 rounded-lg bg-[#0F766E] text-white text-xs font-semibold disabled:opacity-50">
-                Save
-              </button>
+              <Button variant="secondary" onClick={() => setResched(null)}>Close</Button>
+              <Button disabled={!newSlot} onClick={submitReschedule}>Save</Button>
             </div>
           </Card>
         </div>
