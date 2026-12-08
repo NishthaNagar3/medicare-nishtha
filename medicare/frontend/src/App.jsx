@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, ROLE_HOME, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import AmbientBackground from './components/AmbientBackground';
 import { ToastProvider } from './components/UI';
 import Layout from './components/Layout';
 import Login from './pages/Login';
@@ -43,9 +45,11 @@ function HomeRedirect() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter>
+    <ThemeProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <AmbientBackground />
+          <BrowserRouter>
           <Routes>
             <Route path="/" element={<HomeRedirect />} />
             <Route path="/login" element={<Login />} />
@@ -96,5 +100,6 @@ export default function App() {
         </BrowserRouter>
       </ToastProvider>
     </AuthProvider>
+  </ThemeProvider>
   );
 }

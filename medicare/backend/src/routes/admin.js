@@ -59,7 +59,11 @@ router.get('/admin/appointments-7d', asyncHandler(async (_req, res) => {
     [days[0], days[days.length - 1]]
   );
   const map = new Map(rows.map((r) => [r.date, r.count]));
-  res.json(days.map((dt) => ({ date: dt.slice(5), count: map.get(dt) || 0 })));
+  res.json(days.map((dt) => {
+    const [y, m, d] = dt.split('-').map(Number);
+    const dayLabel = new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short' });
+    return { date: dt.slice(5), fullDate: dt, dayLabel, count: map.get(dt) || 0 };
+  }));
 }));
 
 router.get('/admin/patients-by-department', asyncHandler(async (_req, res) => {
@@ -180,7 +184,9 @@ router.get('/admin/patients', asyncHandler(async (req, res) => {
   const total = cRes.rows[0].total;
   params.push(limit, offset);
   const { rows } = await pool.query(
-    `SELECT p.*, u.name, u.email, u.phone, u.is_active, u.created_at FROM patients p JOIN users u ON p.user_id=u.id ${where} ORDER BY p.id DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    `SELECT p.*, u.name, u.email, u.phone, u.is_active, u.created_at,
+     (SELECT COUNT(*)::int FROM appointments a WHERE a.patient_id=p.id) AS total_visits
+     FROM patients p JOIN users u ON p.user_id=u.id ${where} ORDER BY p.id DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params
   );
   res.json({ data: rows, total, page: pageNum, totalPages: Math.max(1, Math.ceil(total / limit)) });
