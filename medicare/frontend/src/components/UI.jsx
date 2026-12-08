@@ -13,12 +13,12 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ toast: push }}>
       {children}
-      <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm">
+      <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ${
-              t.type === 'error' ? 'bg-red-600' : t.type === 'info' ? 'bg-[#0F2A3D]' : 'bg-[#0F766E]'
+            className={`px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white backdrop-blur-md ${
+              t.type === 'error' ? 'bg-red-600/95' : t.type === 'info' ? 'bg-[#0F2A3D]/95' : 'bg-[#0F766E]/95'
             }`}
           >
             {t.message}
@@ -34,38 +34,38 @@ export const useToast = () => useContext(ToastContext);
 export function StatusPill({ status, textOnly = false }) {
   const s = String(status || '').toUpperCase();
   const pillMap = {
-    CONFIRMED: 'bg-emerald-100 text-emerald-700',
-    COMPLETED: 'bg-teal-100 text-teal-700',
-    REPORT_READY: 'bg-emerald-100 text-emerald-700',
-    DELIVERED: 'bg-emerald-100 text-emerald-700',
-    IN_STOCK: 'bg-emerald-100 text-emerald-700',
-    PENDING: 'bg-amber-100 text-amber-700',
-    WAITING: 'bg-amber-100 text-amber-700',
-    SAMPLE_COLLECTED: 'bg-amber-100 text-amber-700',
-    LOW_STOCK: 'bg-amber-100 text-amber-700',
-    CANCELLED: 'bg-red-100 text-red-700',
-    NO_SHOW: 'bg-red-100 text-red-700',
-    OUT_OF_STOCK: 'bg-red-100 text-red-700',
-    EXPIRED: 'bg-red-100 text-red-700',
-    BOOKED: 'bg-slate-100 text-slate-600'
+    CONFIRMED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
+    COMPLETED: 'bg-teal-100 text-teal-800 dark:bg-teal-500/20 dark:text-teal-300',
+    REPORT_READY: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
+    DELIVERED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
+    IN_STOCK: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
+    PENDING: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+    WAITING: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+    SAMPLE_COLLECTED: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+    LOW_STOCK: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+    CANCELLED: 'bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300',
+    NO_SHOW: 'bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300',
+    OUT_OF_STOCK: 'bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300',
+    EXPIRED: 'bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300',
+    BOOKED: 'bg-slate-100 text-slate-700 dark:bg-slate-700/50 dark:text-slate-300'
   };
   const textMap = {
-    CONFIRMED: 'text-emerald-600',
-    COMPLETED: 'text-[#0F766E]',
-    REPORT_READY: 'text-emerald-600',
-    DELIVERED: 'text-emerald-600',
-    PENDING: 'text-amber-600',
-    SAMPLE_COLLECTED: 'text-amber-600',
-    CANCELLED: 'text-red-600',
-    NO_SHOW: 'text-red-600',
-    BOOKED: 'text-slate-500'
+    CONFIRMED: 'text-emerald-600 dark:text-emerald-400',
+    COMPLETED: 'text-[#0F766E] dark:text-[#14B8A6]',
+    REPORT_READY: 'text-emerald-600 dark:text-emerald-400',
+    DELIVERED: 'text-emerald-600 dark:text-emerald-400',
+    PENDING: 'text-amber-600 dark:text-amber-400',
+    SAMPLE_COLLECTED: 'text-amber-600 dark:text-amber-400',
+    CANCELLED: 'text-red-600 dark:text-red-400',
+    NO_SHOW: 'text-red-600 dark:text-red-400',
+    BOOKED: 'text-slate-500 dark:text-slate-400'
   };
   const label = s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()).replace(/\B\w+/g, (w) => w.toLowerCase());
   if (textOnly) {
-    return <span className={`text-xs font-semibold ${textMap[s] || 'text-slate-600'}`}>{label}</span>;
+    return <span className={`text-xs font-semibold ${textMap[s] || 'text-slate-600 dark:text-slate-300'}`}>{label}</span>;
   }
   return (
-    <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${pillMap[s] || 'bg-slate-100 text-slate-600'}`}>
+    <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${pillMap[s] || 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`}>
       {label}
     </span>
   );
@@ -77,7 +77,7 @@ export function Avatar({ name = '?', variant = 'teal', size = 'md' }) {
   const bg = variant === 'blue' ? 'bg-sky-600' : variant === 'navy' ? 'bg-[#0F2A3D]' : 'bg-[#0F766E]';
   const sz = size === 'lg' ? 'w-14 h-14 text-base' : size === 'sm' ? 'w-9 h-9 text-xs' : 'w-11 h-11 text-sm';
   return (
-    <div className={`${sz} ${bg} rounded-full text-white flex items-center justify-center font-bold shrink-0`}>
+    <div className={`${sz} ${bg} rounded-full text-white flex items-center justify-center font-bold shrink-0 shadow-sm`}>
       {initials}
     </div>
   );
@@ -85,10 +85,10 @@ export function Avatar({ name = '?', variant = 'teal', size = 'md' }) {
 
 export function Button({ variant = 'primary', className = '', children, ...props }) {
   const styles = {
-    primary: 'bg-[#0F766E] hover:bg-[#0d655e] text-white',
-    secondary: 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-200',
+    primary: 'bg-[#0F766E] hover:bg-[#0D5D56] dark:bg-[#14B8A6] dark:hover:bg-[#0D9488] dark:text-slate-950 text-white',
+    secondary: 'bg-white/90 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700',
     navy: 'bg-[#0F2A3D] hover:bg-[#163a54] text-white',
-    danger: 'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200'
+    danger: 'bg-red-50 dark:bg-red-950/60 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/60'
   };
   return (
     <button
@@ -100,20 +100,55 @@ export function Button({ variant = 'primary', className = '', children, ...props
   );
 }
 
-export function Card({ children, className = '' }) {
-  return <div className={`bg-white rounded-xl shadow-sm border border-slate-200/80 p-5 ${className}`}>{children}</div>;
+export function Card({ children, lift = false, onClick, className = '' }) {
+  return (
+    <div
+      onClick={onClick}
+      className={`glass-card rounded-xl p-5 ${lift ? 'hover-lift-card' : ''} ${onClick ? 'cursor-pointer' : ''} ${className}`}
+    >
+      {children}
+    </div>
+  );
 }
 
-export function KpiCard({ label, value, sub, subColor = 'text-slate-500', icon }) {
+export function Modal({ open = true, onClose, title, children, maxWidth = 'max-w-lg' }) {
+  if (!open) return null;
   return (
-    <Card>
+    <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div
+        className={`glass-modal rounded-2xl w-full ${maxWidth} max-h-[90vh] overflow-y-auto p-6 space-y-4`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {title && (
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
+            <h3 className="text-lg font-bold">{title}</h3>
+            {onClose && (
+              <button onClick={onClose} className="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400">
+                ✕
+              </button>
+            )}
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function KpiCard({ label, value, sub, subColor = 'text-slate-500 dark:text-slate-400', icon, onClick }) {
+  return (
+    <Card lift onClick={onClick}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-medium text-slate-500">{label}</p>
-          <p className="text-2xl font-bold text-slate-800 mt-1">{value}</p>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{value}</p>
           {sub && <p className={`text-xs font-medium mt-1 ${subColor}`}>{sub}</p>}
         </div>
-        {icon && <div className="w-9 h-9 rounded-lg bg-[#F0FDFA] text-[#0F766E] flex items-center justify-center text-base font-bold shrink-0">{icon}</div>}
+        {icon && (
+          <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] dark:bg-teal-500/15 text-[#0F766E] dark:text-[#14B8A6] flex items-center justify-center text-base font-bold shrink-0">
+            {icon}
+          </div>
+        )}
       </div>
     </Card>
   );
@@ -125,21 +160,21 @@ export function DataTable({ columns, rows, onRowClick, emptyTitle = 'No records 
     <div className="overflow-x-auto">
       <table className="w-full text-xs text-left">
         <thead>
-          <tr className="border-b border-slate-200 text-slate-500">
+          <tr className="border-b border-slate-200 dark:border-slate-700/70 text-slate-500 dark:text-slate-400">
             {columns.map((c) => (
               <th key={c.key} className="py-2.5 px-3 font-semibold">{c.label}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
           {rows.map((r, idx) => (
             <tr
               key={r.id ?? idx}
               onClick={onRowClick ? () => onRowClick(r) : undefined}
-              className={onRowClick ? 'hover:bg-[#F0FDFA]/60 cursor-pointer transition' : ''}
+              className={onRowClick ? 'hover:bg-[#F0FDFA]/70 dark:hover:bg-teal-950/30 cursor-pointer transition' : ''}
             >
               {columns.map((c) => (
-                <td key={c.key} className="py-3 px-3 text-slate-700">{c.render ? c.render(r) : r[c.key]}</td>
+                <td key={c.key} className="py-3 px-3 text-slate-700 dark:text-slate-200">{c.render ? c.render(r) : r[c.key]}</td>
               ))}
             </tr>
           ))}
@@ -153,9 +188,9 @@ export function Skeleton({ rows = 3 }) {
   return (
     <div className="grid gap-4 animate-pulse">
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="bg-white rounded-xl border border-slate-200/80 p-5 space-y-2.5">
-          <div className="h-4 bg-slate-200 rounded w-1/3" />
-          <div className="h-3 bg-slate-100 rounded w-2/3" />
+        <div key={i} className="glass-card rounded-xl p-5 space-y-2.5">
+          <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/3" />
+          <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded w-2/3" />
         </div>
       ))}
     </div>
@@ -166,15 +201,15 @@ export function EmptyState({ icon = '📋', title = 'No records found', sub = ''
   return (
     <Card className="text-center py-10">
       <div className="text-2xl mb-2">{icon}</div>
-      <p className="text-base font-semibold text-slate-800">{title}</p>
-      {sub && <p className="text-sm text-slate-500 mt-1">{sub}</p>}
+      <p className="text-base font-semibold text-slate-800 dark:text-slate-100">{title}</p>
+      {sub && <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{sub}</p>}
     </Card>
   );
 }
 
 export function ErrorBanner({ message, onRetry }) {
   return (
-    <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 flex items-center justify-between gap-3">
+    <div className="bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-200 rounded-xl p-4 flex items-center justify-between gap-3">
       <span className="text-sm font-medium">{message || 'Something went wrong'}</span>
       {onRetry && (
         <button onClick={onRetry} className="text-xs font-semibold px-3 py-1.5 bg-red-600 text-white rounded-lg shrink-0">
