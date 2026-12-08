@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
-import { Card, ErrorBanner, Skeleton, StatusPill } from '../../components/UI';
+import { Button, Card, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
 
 export default function AdminRecords() {
+  const { toast } = useToast();
   const [appts, setAppts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [search, setSearch] = useState('');
@@ -23,14 +24,28 @@ export default function AdminRecords() {
 
   useEffect(() => { load(); }, []);
 
+  const updateApptStatus = async (id, status) => {
+    try {
+      if (status === 'CANCELLED') await api.put(`/appointments/${id}/cancel`);
+      else await api.put(`/appointments/${id}/status`, { status });
+      toast(`Appointment #${id} updated to ${status}`);
+      load();
+    } catch (e) {
+      toast(e.response?.data?.message || 'Action failed', 'error');
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-[#0F2A3D]">All Appointments & Orders</h1>
+      <div>
+        <h1 className="text-2xl font-bold text-slate-800">All Appointments &amp; Orders</h1>
+        <p className="text-sm text-slate-500">Search and manage hospital-wide bookings and pharmacy orders</p>
+      </div>
 
       <Card>
         <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient, doctor, or order ID..." className="flex-1 px-3 py-2 border rounded-lg text-sm" />
-          <button className="px-4 py-2 rounded-lg bg-[#0F766E] text-white text-xs font-semibold">Search</button>
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient, doctor, or order ID..." className="flex-1 px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+          <Button type="submit">Search</Button>
         </form>
       </Card>
 
@@ -38,27 +53,35 @@ export default function AdminRecords() {
       {loading ? <Skeleton rows={4} /> : (
         <div className="grid lg:grid-cols-2 gap-6">
           <Card>
-            <h2 className="text-base font-bold text-[#0F2A3D] mb-3">Appointments ({appts.length})</h2>
-            <div className="divide-y text-xs">
+            <h2 className="text-base font-bold text-slate-800 mb-3">Appointments ({appts.length})</h2>
+            <div className="divide-y divide-slate-100 text-xs">
               {appts.map((a) => (
-                <div key={a.id} className="py-2.5 flex justify-between items-center gap-2">
+                <div key={a.id} className="py-3 flex flex-wrap justify-between items-center gap-2">
                   <div>
-                    <div className="font-semibold">#{a.id} • {a.patient_name} → {a.doctor_name}</div>
+                    <div className="font-semibold text-slate-800">#{a.id} • {a.patient_name} → {a.doctor_name}</div>
                     <div className="text-slate-500">{a.appointment_date} {a.slot_time}</div>
                   </div>
-                  <StatusPill status={a.status} />
+                  <div className="flex items-center gap-2">
+                    <StatusPill status={a.status} />
+                    {a.status === 'CONFIRMED' && (
+                      <div className="flex gap-1.5">
+                        <button onClick={() => updateApptStatus(a.id, 'COMPLETED')} className="text-[#0F766E] font-semibold">Complete</button>
+                        <button onClick={() => updateApptStatus(a.id, 'CANCELLED')} className="text-red-600 font-semibold">Cancel</button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
           </Card>
 
           <Card>
-            <h2 className="text-base font-bold text-[#0F2A3D] mb-3">Pharmacy Orders ({orders.length})</h2>
-            <div className="divide-y text-xs">
+            <h2 className="text-base font-bold text-slate-800 mb-3">Pharmacy Orders ({orders.length})</h2>
+            <div className="divide-y divide-slate-100 text-xs">
               {orders.map((o) => (
-                <div key={o.id} className="py-2.5 flex justify-between items-center gap-2">
+                <div key={o.id} className="py-3 flex justify-between items-center gap-2">
                   <div>
-                    <div className="font-semibold">Order #{o.id} • {o.patient_name}</div>
+                    <div className="font-semibold text-slate-800">Order #{o.id} • {o.patient_name}</div>
                     <div className="text-slate-500">₹{o.total_amount}</div>
                   </div>
                   <StatusPill status={o.status} />
