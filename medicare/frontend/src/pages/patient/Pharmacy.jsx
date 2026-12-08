@@ -54,8 +54,8 @@ export default function Pharmacy() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">MediCare Pharmacy</h1>
-        <p className="text-sm text-slate-500">Stock is validated and decremented atomically on checkout</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">MediCare Pharmacy</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Stock is validated and decremented atomically on checkout</p>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
@@ -66,7 +66,7 @@ export default function Pharmacy() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search medicines or category..."
-                className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 text-sm"
+                className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 text-sm"
               />
               <Button type="submit">Search</Button>
             </form>
@@ -80,20 +80,20 @@ export default function Pharmacy() {
               {meds.map((m) => {
                 const disabled = m.out_of_stock || m.expired;
                 return (
-                  <Card key={m.id} className="flex flex-col justify-between gap-3">
+                  <Card key={m.id} lift className="flex flex-col justify-between gap-3">
                     <div>
                       <div className="flex justify-between items-start gap-2">
-                        <h3 className="font-bold text-slate-800 text-sm">{m.name}</h3>
-                        <span className="font-bold text-[#0F766E] text-sm">₹{m.price}</span>
+                        <h3 className="font-bold text-slate-900 dark:text-white text-sm">{m.name}</h3>
+                        <span className="font-bold text-[#0F766E] dark:text-[#14B8A6] text-sm">₹{m.price}</span>
                       </div>
-                      <div className="text-xs text-slate-500 mt-0.5">{m.category} • Exp: {m.expiry_date}</div>
-                      <p className="text-xs text-slate-600 mt-1">{m.description}</p>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{m.category} • Exp: {m.expiry_date}</div>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{m.description}</p>
                       <div className="flex gap-1.5 mt-2">
                         {m.expired && <StatusPill status="EXPIRED" />}
                         {m.out_of_stock && <StatusPill status="OUT_OF_STOCK" />}
                         {m.low_stock && !m.expired && <StatusPill status="LOW_STOCK" />}
                         {!m.low_stock && !m.out_of_stock && !m.expired && (
-                          <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">
+                          <span className="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
                             In Stock ({m.stock})
                           </span>
                         )}
@@ -115,7 +115,7 @@ export default function Pharmacy() {
           {totalPages > 1 && (
             <div className="flex justify-center gap-2">
               <Button variant="secondary" disabled={page <= 1} onClick={() => loadMeds(page - 1)}>Prev</Button>
-              <span className="text-xs self-center font-semibold text-slate-600">Page {page} / {totalPages}</span>
+              <span className="text-xs self-center font-semibold">Page {page} / {totalPages}</span>
               <Button variant="secondary" disabled={page >= totalPages} onClick={() => loadMeds(page + 1)}>Next</Button>
             </div>
           )}
@@ -123,25 +123,25 @@ export default function Pharmacy() {
 
         <div className="space-y-4">
           <Card>
-            <h2 className="text-base font-bold text-slate-800 mb-3">Cart ({cart.length})</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">Cart ({cart.length})</h2>
             {!cart.length ? (
               <p className="text-sm text-slate-500">Your cart is empty.</p>
             ) : (
               <div className="space-y-3">
                 {cart.map((c) => (
-                  <div key={c.id} className="flex items-center justify-between gap-2 text-xs border-b border-slate-100 pb-2">
+                  <div key={c.id} className="flex items-center justify-between gap-2 text-xs border-b border-slate-100 dark:border-slate-800 pb-2">
                     <div>
-                      <div className="font-semibold text-slate-800">{c.name}</div>
+                      <div className="font-semibold">{c.name}</div>
                       <div className="text-slate-500">₹{c.price} each</div>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <button onClick={() => updateCartQty(c.id, c.qty - 1)} className="w-6 h-6 rounded border">-</button>
+                      <button onClick={() => updateCartQty(c.id, c.qty - 1)} className="w-6 h-6 rounded border border-slate-300 dark:border-slate-600">-</button>
                       <span className="w-5 text-center font-semibold">{c.qty}</span>
-                      <button onClick={() => updateCartQty(c.id, c.qty + 1)} className="w-6 h-6 rounded border">+</button>
+                      <button onClick={() => updateCartQty(c.id, c.qty + 1)} className="w-6 h-6 rounded border border-slate-300 dark:border-slate-600">+</button>
                     </div>
                   </div>
                 ))}
-                <div className="flex justify-between font-bold text-sm pt-1 text-slate-800">
+                <div className="flex justify-between font-bold text-sm pt-1">
                   <span>Total</span>
                   <span>₹{total.toFixed(2)}</span>
                 </div>
@@ -153,18 +153,18 @@ export default function Pharmacy() {
           </Card>
 
           <Card>
-            <h2 className="text-base font-bold text-slate-800 mb-3">Recent Orders</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">Recent Orders</h2>
             {!orders.length ? (
               <p className="text-xs text-slate-500">No orders yet.</p>
             ) : (
               <div className="space-y-2.5">
                 {orders.map((o) => (
-                  <div key={o.id} className="p-2.5 rounded-lg bg-slate-50 text-xs space-y-1">
+                  <div key={o.id} className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 text-xs space-y-1">
                     <div className="flex justify-between items-center">
-                      <span className="font-bold text-slate-800">Order #{o.id}</span>
+                      <span className="font-bold">Order #{o.id}</span>
                       <StatusPill status={o.status} />
                     </div>
-                    <div className="text-slate-600">₹{o.total_amount} • {(o.items || []).map((i) => `${i.medicine_name} x${i.qty}`).join(', ')}</div>
+                    <div className="text-slate-600 dark:text-slate-300">₹{o.total_amount} • {(o.items || []).map((i) => `${i.medicine_name} x${i.qty}`).join(', ')}</div>
                   </div>
                 ))}
               </div>

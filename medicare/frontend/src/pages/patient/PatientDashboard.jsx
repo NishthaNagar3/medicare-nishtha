@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
-import { Avatar, Button, Card, DataTable, ErrorBanner, KpiCard, Skeleton, StatusPill, useToast } from '../../components/UI';
+import { Avatar, Button, Card, DataTable, ErrorBanner, KpiCard, Modal, Skeleton, StatusPill, useToast } from '../../components/UI';
 
 export default function PatientDashboard() {
   const { user } = useAuth();
@@ -12,6 +12,7 @@ export default function PatientDashboard() {
   const [err, setErr] = useState('');
   const [selectedVisit, setSelectedVisit] = useState(null);
   const [reschedOpen, setReschedOpen] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const [newDate, setNewDate] = useState('');
   const [slots, setSlots] = useState([]);
   const [newSlot, setNewSlot] = useState('');
@@ -35,6 +36,7 @@ export default function PatientDashboard() {
     try {
       await api.put(`/appointments/${data.nextAppointment.id}/cancel`);
       toast('Appointment cancelled');
+      setConfirmCancel(false);
       load();
     } catch (e) {
       toast(e.response?.data?.message || 'Cancel failed', 'error');
@@ -65,7 +67,7 @@ export default function PatientDashboard() {
 
   const columns = [
     { key: 'appointment_date', label: 'Date' },
-    { key: 'doctor_name', label: 'Doctor', render: (r) => <span className="font-semibold text-slate-800">{r.doctor_name}</span> },
+    { key: 'doctor_name', label: 'Doctor', render: (r) => <span className="font-semibold text-slate-900 dark:text-white">{r.doctor_name}</span> },
     { key: 'reason', label: 'Reason', render: (r) => r.reason || 'Consultation' },
     { key: 'status', label: 'Status', render: (r) => <StatusPill status={r.status} textOnly /> }
   ];
@@ -74,35 +76,35 @@ export default function PatientDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Namaste, {firstName}</h1>
-          <p className="text-sm text-slate-500">Here&apos;s your health summary for today</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Namaste, {firstName}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Here&apos;s your health summary for today</p>
         </div>
-        <span className="px-3.5 py-1.5 rounded-full bg-[#F0FDFA] border border-teal-200 text-[#0F766E] text-xs font-semibold">
+        <span className="px-3.5 py-1.5 rounded-full bg-[#F0FDFA] dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/30 text-[#0F766E] dark:text-[#14B8A6] text-xs font-semibold">
           • {data.notificationCount} notifications
         </span>
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard label="Upcoming" value={data.upcomingCount} sub="appointments" icon="📅" />
-        <KpiCard label="Prescriptions" value={data.activePrescriptions} sub="active" icon="💊" />
-        <KpiCard label="Lab Reports" value={data.labsReady} sub="ready" icon="🧪" />
-        <KpiCard label="Medicines" value={`₹${data.medicineSpendMonth}`} sub="this month" icon="₹" />
+        <KpiCard label="Upcoming Appointments" value={data.upcomingCount} sub="scheduled" icon="📅" onClick={() => navigate('/patient/appointments')} />
+        <KpiCard label="Prescriptions" value={data.activePrescriptions} sub="active" icon="💊" onClick={() => navigate('/patient/prescriptions')} />
+        <KpiCard label="Lab Reports" value={data.labsReady} sub="ready" icon="🧪" onClick={() => navigate('/patient/labs')} />
+        <KpiCard label="Medicines" value={`₹${data.medicineSpendMonth}`} sub="this month" icon="₹" onClick={() => navigate('/patient/pharmacy')} />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <Card>
+        <Card lift>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-slate-800">Next Appointment</h2>
-            <Link to="/patient/appointments" className="text-xs font-semibold text-[#0F766E] hover:underline">View all</Link>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">Next Appointment</h2>
+            <Link to="/patient/appointments" className="text-xs font-semibold text-[#0F766E] dark:text-[#14B8A6] hover:underline">View all</Link>
           </div>
           {next ? (
             <div className="space-y-4">
               <div className="flex items-center gap-3.5">
                 <Avatar name={next.doctor_name} size="lg" />
                 <div>
-                  <div className="font-bold text-slate-800">{next.doctor_name}</div>
-                  <div className="text-xs font-semibold text-[#0F766E]">{next.specialization} • {next.slot_time}, {nextDateLabel}</div>
-                  <div className="text-xs text-slate-500 mt-0.5">Reason: {next.reason || 'Consultation'}</div>
+                  <div className="font-bold text-slate-900 dark:text-white">{next.doctor_name}</div>
+                  <div className="text-xs font-semibold text-[#0F766E] dark:text-[#14B8A6]">{next.specialization} • {next.slot_time}, {nextDateLabel}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Reason: {next.reason || 'Consultation'}</div>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -110,33 +112,36 @@ export default function PatientDashboard() {
                 <Button variant="secondary" onClick={() => { setReschedOpen(true); setNewDate(next.appointment_date); setNewSlot(''); }}>
                   Reschedule
                 </Button>
-                <Button variant="danger" onClick={cancelNext}>Cancel</Button>
+                <Button variant="danger" onClick={() => setConfirmCancel(true)}>Cancel</Button>
               </div>
             </div>
           ) : (
-            <div className="py-6 text-sm text-slate-500">
+            <div className="py-6 text-sm text-slate-500 dark:text-slate-400">
               No upcoming appointments scheduled.{' '}
-              <Link to="/patient/doctors" className="text-[#0F766E] font-semibold hover:underline">Find a doctor</Link>
+              <Link to="/patient/doctors" className="text-[#0F766E] dark:text-[#14B8A6] font-semibold hover:underline">Find a doctor</Link>
             </div>
           )}
         </Card>
 
-        <div className="bg-[#0F766E] rounded-xl shadow-sm p-5 text-white flex flex-col justify-between">
+        <div
+          className="hover-lift-card rounded-xl shadow-sm p-5 text-white flex flex-col justify-between"
+          style={{ background: 'linear-gradient(135deg, #063431 0%, #0F766E 100%)' }}
+        >
           <div>
             <h2 className="text-base font-bold">Quick Actions</h2>
             <p className="text-xs text-teal-100 mt-0.5">Jump straight to any MediCare service</p>
           </div>
           <div className="grid grid-cols-2 gap-3 mt-4">
-            <button onClick={() => navigate('/patient/doctors')} className="bg-white text-[#0F766E] hover:bg-[#F0FDFA] rounded-lg py-3 px-3 text-xs font-bold text-left transition">
+            <button onClick={() => navigate('/patient/doctors')} className="bg-white/95 text-[#0F766E] hover:bg-white rounded-lg py-3 px-3 text-xs font-bold text-left transition shadow-sm">
               + Book Appointment
             </button>
-            <button onClick={() => navigate('/patient/labs')} className="bg-white text-[#0F766E] hover:bg-[#F0FDFA] rounded-lg py-3 px-3 text-xs font-bold text-left transition">
+            <button onClick={() => navigate('/patient/labs')} className="bg-white/95 text-[#0F766E] hover:bg-white rounded-lg py-3 px-3 text-xs font-bold text-left transition shadow-sm">
               + Book Lab Test
             </button>
-            <button onClick={() => navigate('/patient/pharmacy')} className="bg-white text-[#0F766E] hover:bg-[#F0FDFA] rounded-lg py-3 px-3 text-xs font-bold text-left transition">
+            <button onClick={() => navigate('/patient/pharmacy')} className="bg-white/95 text-[#0F766E] hover:bg-white rounded-lg py-3 px-3 text-xs font-bold text-left transition shadow-sm">
               + Order Medicine
             </button>
-            <button onClick={() => navigate('/patient/labs')} className="bg-white text-[#0F766E] hover:bg-[#F0FDFA] rounded-lg py-3 px-3 text-xs font-bold text-left transition">
+            <button onClick={() => navigate('/patient/labs')} className="bg-white/95 text-[#0F766E] hover:bg-white rounded-lg py-3 px-3 text-xs font-bold text-left transition shadow-sm">
               + Download Report
             </button>
           </div>
@@ -145,20 +150,16 @@ export default function PatientDashboard() {
 
       <Card>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-bold text-slate-800">Recent Visits &amp; Prescriptions</h2>
-          <Link to="/patient/prescriptions" className="text-xs font-semibold text-[#0F766E] hover:underline">All Prescriptions</Link>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Recent Visits &amp; Prescriptions</h2>
+          <Link to="/patient/prescriptions" className="text-xs font-semibold text-[#0F766E] dark:text-[#14B8A6] hover:underline">All Prescriptions</Link>
         </div>
         <DataTable columns={columns} rows={data.recentVisits} onRowClick={(r) => setSelectedVisit(r)} emptyTitle="No past visits yet" />
       </Card>
 
-      {selectedVisit && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <Card className="w-full max-w-md space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-800">Appointment #{selectedVisit.id}</h3>
-              <button onClick={() => setSelectedVisit(null)} className="text-slate-400">✕</button>
-            </div>
-            <div className="text-sm space-y-1 text-slate-700">
+      <Modal open={!!selectedVisit} onClose={() => setSelectedVisit(null)} title={selectedVisit ? `Appointment #${selectedVisit.id}` : ''}>
+        {selectedVisit && (
+          <div className="space-y-4">
+            <div className="text-sm space-y-1.5">
               <div><strong>Doctor:</strong> {selectedVisit.doctor_name} ({selectedVisit.specialization})</div>
               <div><strong>Date &amp; Time:</strong> {selectedVisit.appointment_date} at {selectedVisit.slot_time}</div>
               <div><strong>Reason:</strong> {selectedVisit.reason || 'Consultation'}</div>
@@ -170,36 +171,44 @@ export default function PatientDashboard() {
               )}
               <Button variant="secondary" onClick={() => setSelectedVisit(null)}>Close</Button>
             </div>
-          </Card>
-        </div>
-      )}
+          </div>
+        )}
+      </Modal>
 
-      {reschedOpen && next && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <Card className="w-full max-w-md space-y-4">
-            <h3 className="text-lg font-bold text-slate-800">Reschedule Appointment #{next.id}</h3>
-            <div>
-              <label className="block text-xs font-semibold mb-1">New Date</label>
-              <input type="date" value={newDate} min={today} onChange={(e) => setNewDate(e.target.value)} className="w-full px-3 py-2 rounded-lg border text-sm" />
-            </div>
+      <Modal open={reschedOpen && !!next} onClose={() => setReschedOpen(false)} title={next ? `Reschedule Appointment #${next.id}` : ''}>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold mb-1">New Date</label>
+            <input type="date" value={newDate} min={today} onChange={(e) => setNewDate(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Available Slots</label>
             <div className="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto">
               {slots.map((s) => (
                 <button
                   key={s.time}
                   onClick={() => setNewSlot(s.time)}
-                  className={`py-1.5 rounded-lg border text-xs font-semibold ${newSlot === s.time ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white'}`}
+                  className={`py-1.5 rounded-lg border text-xs font-semibold ${newSlot === s.time ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'border-slate-200 dark:border-slate-700'}`}
                 >
                   {s.time}
                 </button>
               ))}
             </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setReschedOpen(false)}>Close</Button>
-              <Button disabled={!newSlot} onClick={submitReschedule}>Save</Button>
-            </div>
-          </Card>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setReschedOpen(false)}>Close</Button>
+            <Button disabled={!newSlot} onClick={submitReschedule}>Save Slot</Button>
+          </div>
         </div>
-      )}
+      </Modal>
+
+      <Modal open={confirmCancel} onClose={() => setConfirmCancel(false)} title="Cancel Appointment?" maxWidth="max-w-sm">
+        <p className="text-sm text-slate-600 dark:text-slate-300">Are you sure you want to cancel appointment #{next?.id} with {next?.doctor_name}?</p>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="secondary" onClick={() => setConfirmCancel(false)}>Keep</Button>
+          <Button variant="danger" onClick={cancelNext}>Confirm Cancel</Button>
+        </div>
+      </Modal>
     </div>
   );
 }
