@@ -16,6 +16,9 @@ import LabTests from './pages/patient/LabTests';
 import Profile from './pages/patient/Profile';
 import DoctorDashboard from './pages/doctor/DoctorDashboard';
 import DoctorQueue from './pages/doctor/DoctorQueue';
+import DoctorAppointments from './pages/doctor/DoctorAppointments';
+import DoctorPrescriptions from './pages/doctor/DoctorPrescriptions';
+import DoctorLabs from './pages/doctor/DoctorLabs';
 import PharmacistDashboard from './pages/pharmacist/PharmacistDashboard';
 import PharmacistMedicines from './pages/pharmacist/PharmacistMedicines';
 import PharmacistOrders from './pages/pharmacist/PharmacistOrders';
@@ -24,6 +27,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminDoctors from './pages/admin/AdminDoctors';
 import AdminPatients from './pages/admin/AdminPatients';
 import AdminRecords from './pages/admin/AdminRecords';
+import AdminPrescriptions from './pages/admin/AdminPrescriptions';
 
 function Protected({ roles, children }) {
   const { user } = useAuth();
@@ -62,6 +66,9 @@ export default function App() {
             <Route path="/doctor" element={<Protected roles={['DOCTOR']}><Layout /></Protected>}>
               <Route path="dashboard" element={<DoctorDashboard />} />
               <Route path="queue" element={<DoctorQueue />} />
+              <Route path="appointments" element={<DoctorAppointments />} />
+              <Route path="prescriptions" element={<DoctorPrescriptions />} />
+              <Route path="labs" element={<DoctorLabs />} />
               <Route path="profile" element={<Profile />} />
             </Route>
 
@@ -70,13 +77,18 @@ export default function App() {
               <Route path="medicines" element={<PharmacistMedicines />} />
               <Route path="orders" element={<PharmacistOrders />} />
               <Route path="labs" element={<PharmacistLabs />} />
+              <Route path="profile" element={<Profile />} />
             </Route>
 
             <Route path="/admin" element={<Protected roles={['ADMIN']}><Layout /></Protected>}>
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="doctors" element={<AdminDoctors />} />
               <Route path="patients" element={<AdminPatients />} />
-              <Route path="records" element={<AdminRecords />} />
+              <Route path="appointments" element={<AdminRecords />} />
+              <Route path="prescriptions" element={<AdminPrescriptions />} />
+              <Route path="medicines" element={<PharmacistMedicines />} />
+              <Route path="labs" element={<PharmacistLabs />} />
+              <Route path="profile" element={<Profile />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
