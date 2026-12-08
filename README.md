@@ -19,7 +19,7 @@ Many hospitals and clinics still run on paper, phone calls, and WhatsApp:
 ## Tech Stack & Versions
 - **Frontend**: React 18, Vite 7, Tailwind CSS 3, React Router 6, Axios, Recharts, react-hook-form
 - **Backend**: Node.js v20+, Express 4, JWT (`jsonwebtoken`), `bcrypt`, `pg` (raw SQL), `cors`
-- **Database**: PostgreSQL 15
+- **Database**: PostgreSQL 15+ (dumped & verified with PostgreSQL 19; compatible restore SQL)
 
 ## 10-Minute Setup
 
@@ -71,7 +71,7 @@ npm run dev
 medicare/
   backend/      # Express API, JWT auth, raw SQL routes
   frontend/     # React + Vite + Tailwind SPA
-  database/     # schema.sql, seed.js, medicare_dump.sql
+  database/     # schema.sql, seed.sql, seed.js, medicare_dump.sql
   docs/         # api.md (ER + endpoints), smoke.js
 README.md
 ```

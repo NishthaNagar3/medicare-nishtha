@@ -113,12 +113,20 @@ router.put('/lab-bookings/:id/status', authenticate, authorize('PHARMACIST', 'AD
   res.json(rows[0]);
 }));
 
-router.get('/lab-bookings/:id/report', asyncHandler(async (req, res) => {
+router.get('/lab-bookings/:id/report', authenticate, authorize('PATIENT', 'DOCTOR', 'PHARMACIST', 'ADMIN'), asyncHandler(async (req, res) => {
   const { rows } = await pool.query(
-    'SELECT lb.id, lb.booking_date::text AS dt, lt.name AS test_name, pu.name AS patient_name FROM lab_bookings lb JOIN lab_tests lt ON lb.lab_test_id=lt.id JOIN patients p ON lb.patient_id=p.id JOIN users pu ON p.user_id=pu.id WHERE lb.id=$1',
+    'SELECT lb.id, lb.patient_id, lb.ordered_by_doctor_id, lb.booking_date::text AS dt, lt.name AS test_name, pu.name AS patient_name FROM lab_bookings lb JOIN lab_tests lt ON lb.lab_test_id=lt.id JOIN patients p ON lb.patient_id=p.id JOIN users pu ON p.user_id=pu.id WHERE lb.id=$1',
     [req.params.id]
   );
-  const info = rows[0] || { id: req.params.id, test_name: 'Lab Test', patient_name: 'Patient', dt: '' };
+  if (!rows.length) throw new AppError('Lab booking not found', 404);
+  const info = rows[0];
+  if (req.user.role === 'PATIENT') {
+    const p = await pool.query('SELECT id FROM patients WHERE user_id=$1', [req.user.id]);
+    if (p.rows[0]?.id !== info.patient_id) throw new AppError('Forbidden', 403);
+  } else if (req.user.role === 'DOCTOR') {
+    const d = await pool.query('SELECT id FROM doctors WHERE user_id=$1', [req.user.id]);
+    if (d.rows[0]?.id !== info.ordered_by_doctor_id) throw new AppError('Forbidden', 403);
+  }
   const text = `MediCare Lab Report #${info.id} - ${info.test_name} for ${info.patient_name} (${info.dt}) - Result: Normal`;
   const pdf = `%PDF-1.4\n1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj\n3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>endobj\n4 0 obj<< /Length ${text.length + 44} >>stream\nBT /F1 14 Tf 50 720 Td (${text.replace(/[()]/g, '')}) Tj ET\nendstream\nendobj\n5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj\nxref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n0000000400 00000 n \ntrailer<< /Size 6 /Root 1 0 R >>\nstartxref\n470\n%%EOF`;
   res.setHeader('Content-Type', 'application/pdf');

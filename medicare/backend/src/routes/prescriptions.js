@@ -18,6 +18,9 @@ router.post('/prescriptions', authenticate, authorize('DOCTOR'), asyncHandler(as
   if (!aRes.rows.length) throw new AppError('Appointment not found', 404);
   const appt = aRes.rows[0];
   if (appt.doctor_id !== doctorId) throw new AppError('Forbidden: you do not own this appointment', 403);
+  if (appt.status === 'CANCELLED' || appt.status === 'NO_SHOW') {
+    throw new AppError(`Cannot create prescription for a ${appt.status} appointment`, 400);
+  }
 
   const existing = await pool.query('SELECT id FROM prescriptions WHERE appointment_id=$1', [appointment_id]);
   if (existing.rows.length) throw new AppError('Prescription already exists for this appointment', 409);
@@ -70,7 +73,7 @@ async function fetchPrescriptionWithItems(id) {
   return { ...rows[0], items: itemsRes.rows };
 }
 
-router.get('/prescriptions', authenticate, authorize('PATIENT', 'DOCTOR', 'ADMIN'), asyncHandler(async (req, res) => {
+router.get('/prescriptions', authenticate, authorize('PATIENT', 'DOCTOR', 'PHARMACIST', 'ADMIN'), asyncHandler(async (req, res) => {
   const { search = '', page = 1 } = req.query;
   const params = [];
   const where = [];
@@ -127,7 +130,7 @@ router.get('/prescriptions', authenticate, authorize('PATIENT', 'DOCTOR', 'ADMIN
   res.json({ data: rows, total, page: pageNum, totalPages: Math.max(1, Math.ceil(total / limit)) });
 }));
 
-router.get('/prescriptions/:id', authenticate, authorize('PATIENT', 'DOCTOR', 'ADMIN'), asyncHandler(async (req, res) => {
+router.get('/prescriptions/:id', authenticate, authorize('PATIENT', 'DOCTOR', 'PHARMACIST', 'ADMIN'), asyncHandler(async (req, res) => {
   const rx = await fetchPrescriptionWithItems(req.params.id);
   if (!rx) throw new AppError('Prescription not found', 404);
   if (req.user.role === 'PATIENT') {
@@ -140,7 +143,7 @@ router.get('/prescriptions/:id', authenticate, authorize('PATIENT', 'DOCTOR', 'A
   res.json(rx);
 }));
 
-router.get('/prescriptions/:id/print', authenticate, authorize('PATIENT', 'DOCTOR', 'ADMIN'), asyncHandler(async (req, res) => {
+router.get('/prescriptions/:id/print', authenticate, authorize('PATIENT', 'DOCTOR', 'PHARMACIST', 'ADMIN'), asyncHandler(async (req, res) => {
   const rx = await fetchPrescriptionWithItems(req.params.id);
   if (!rx) throw new AppError('Prescription not found', 404);
   if (req.user.role === 'PATIENT') {

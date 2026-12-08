@@ -59,6 +59,13 @@ async function findNextSlot(doctor, startOffset = 0, maxDays = 7) {
   return null;
 }
 
+router.get('/doctors/specializations', asyncHandler(async (_req, res) => {
+  const { rows } = await pool.query(
+    'SELECT DISTINCT d.specialization FROM doctors d JOIN users u ON d.user_id=u.id WHERE d.is_available=TRUE AND u.is_active=TRUE ORDER BY d.specialization ASC'
+  );
+  res.json(rows.map((r) => r.specialization));
+}));
+
 router.get('/doctors', asyncHandler(async (req, res) => {
   const { search = '', specialization, minFee, maxFee, minRating, minExperience, availability, sort = 'rating', page = 1 } = req.query;
   const params = [];
@@ -163,12 +170,43 @@ router.get('/doctors/:id/slots', asyncHandler(async (req, res) => {
   res.json({ date, weekly_off: doc.weekly_off, ...result });
 }));
 
+router.get('/doctors/:id/calendar', asyncHandler(async (req, res) => {
+  const { month } = req.query;
+  if (!month || !/^\d{4}-\d{2}$/.test(month)) throw new AppError('Valid month (YYYY-MM) is required', 400);
+  const { rows } = await pool.query('SELECT * FROM doctors WHERE id=$1', [req.params.id]);
+  if (!rows.length) throw new AppError('Doctor not found', 404);
+  const doc = rows[0];
+  const [yr, mo] = month.split('-').map(Number);
+  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const dates = Array.from({ length: daysInMonth }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
+  const { rows: booked } = await pool.query(
+    "SELECT appointment_date::text AS dt, slot_time FROM appointments WHERE doctor_id=$1 AND appointment_date >= $2::date AND appointment_date <= $3::date AND status <> 'CANCELLED'",
+    [doc.id, dates[0], dates[dates.length - 1]]
+  );
+  const map = new Map();
+  for (const b of booked) {
+    if (!map.has(b.dt)) map.set(b.dt, new Set());
+    map.get(b.dt).add(b.slot_time);
+  }
+  const result = dates.map((dt) => {
+    const info = computeSlotsForDate(doc.timings, doc.weekly_off, dt, map.get(dt) || new Set());
+    const availableCount = info.slots.filter((s) => s.available).length;
+    return { date: dt, isOff: info.isOff, isPast: info.isPastDate, fullyBooked: !info.isOff && !info.isPastDate && availableCount === 0, availableCount };
+  });
+  res.json({ month, weekly_off: doc.weekly_off, days: result });
+}));
+
 router.post('/doctors/:id/reviews', authenticate, authorize('PATIENT'), asyncHandler(async (req, res) => {
   const { rating, comment } = req.body;
   const rVal = Number(rating);
   if (!rVal || rVal < 1 || rVal > 5) throw new AppError('Rating must be between 1 and 5', 400);
   const p = await pool.query('SELECT id FROM patients WHERE user_id=$1', [req.user.id]);
   if (!p.rows.length) throw new AppError('Patient profile not found', 404);
+  const completed = await pool.query(
+    "SELECT id FROM appointments WHERE doctor_id=$1 AND patient_id=$2 AND status='COMPLETED' LIMIT 1",
+    [req.params.id, p.rows[0].id]
+  );
+  if (!completed.rows.length) throw new AppError('Only patients who completed a visit can review this doctor', 403);
   const { rows } = await pool.query(
     'INSERT INTO reviews(doctor_id,patient_id,rating,comment) VALUES($1,$2,$3,$4) RETURNING *',
     [req.params.id, p.rows[0].id, rVal, comment || '']

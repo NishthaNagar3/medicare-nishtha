@@ -32,10 +32,12 @@ erDiagram
 - `PUT /api/me/password` — Change password
 
 ### Doctors
+- `GET /api/doctors/specializations` — Distinct active specializations
 - `GET /api/doctors` — Paginated search (name/specialization/symptom map), filters (`specialization`, `minFee`, `maxFee`, `minRating`, `minExperience`, `availability`), sort (`rating|fees|experience`), `next_slot`
 - `GET /api/doctors/:id` — Doctor profile + patient reviews
+- `GET /api/doctors/:id/calendar?month=YYYY-MM` — Month availability & fully-booked day flags
 - `GET /api/doctors/:id/slots?date=YYYY-MM-DD` — Available/booked/past slots for date
-- `POST /api/doctors/:id/reviews` — Patient submits rating (1–5) + comment
+- `POST /api/doctors/:id/reviews` — Patient submits rating (1–5) + comment (requires completed visit)
 
 ### Appointments
 - `POST /api/appointments` — Book appointment (409 on double-book or patient overlap; 400 on past/off-day/outside timings/deactivated doctor)
@@ -75,6 +77,7 @@ erDiagram
 - `GET /api/admin/appointments-7d` — 7-day appointment counts
 - `GET /api/admin/patients-by-department` — Patient counts by specialization
 - `GET/POST/PUT /api/admin/doctors` — Doctor management
+- `GET/POST /api/admin/pharmacists` — Pharmacist management
 - `GET/PUT /api/admin/patients` — Patient management
 - `PUT /api/admin/users/:id/toggle-active` — Activate/deactivate user
 - `GET /api/admin/export/appointments.csv` — CSV export

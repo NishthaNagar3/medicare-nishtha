@@ -15,9 +15,12 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/medicare'
 });
 
-const dateOffset = (days) => {
+const dateOffset = (days, avoidSunday = false) => {
   const d = new Date();
   d.setDate(d.getDate() + days);
+  if (avoidSunday && d.getDay() === 0) {
+    d.setDate(d.getDate() + (days < 0 ? -1 : 1));
+  }
   return d.toISOString().slice(0, 10);
 };
 
@@ -114,21 +117,21 @@ async function run() {
     }
 
     const apptDefs = [
-      [patientIds[0], doctorIds[0], dateOffset(-5), '10:00', 'Chest tightness checkup', 'COMPLETED'],
-      [patientIds[1], doctorIds[4], dateOffset(-4), '09:00', 'High fever and fatigue', 'COMPLETED'],
-      [patientIds[2], doctorIds[1], dateOffset(-3), '11:00', 'Persistent skin rash', 'COMPLETED'],
-      [patientIds[3], doctorIds[5], dateOffset(-2), '10:30', 'Frequent migraines', 'COMPLETED'],
-      [patientIds[4], doctorIds[2], dateOffset(-1), '14:00', 'Pediatric wellness consult', 'COMPLETED'],
-      [patientIds[0], doctorIds[4], dateOffset(-1), '15:00', 'Seasonal cold', 'CANCELLED'],
-      [patientIds[1], doctorIds[3], dateOffset(-6), '10:00', 'Knee pain after run', 'NO_SHOW'],
-      [patientIds[0], doctorIds[0], dateOffset(0), '11:30', 'ECG follow-up', 'CONFIRMED'],
-      [patientIds[1], doctorIds[0], dateOffset(0), '12:00', 'Blood pressure review', 'CONFIRMED'],
-      [patientIds[2], doctorIds[4], dateOffset(0), '10:30', 'Viral fever symptoms', 'CONFIRMED'],
-      [patientIds[3], doctorIds[3], dateOffset(0), '15:00', 'Shoulder stiffness', 'CONFIRMED'],
-      [patientIds[4], doctorIds[1], dateOffset(1), '11:30', 'Acne treatment plan', 'CONFIRMED'],
-      [patientIds[0], doctorIds[5], dateOffset(2), '14:00', 'Headache evaluation', 'CONFIRMED'],
-      [patientIds[2], doctorIds[2], dateOffset(3), '10:00', 'Child vaccination schedule', 'CONFIRMED'],
-      [patientIds[3], doctorIds[0], dateOffset(4), '16:00', 'Routine cardiac screening', 'CONFIRMED']
+      [patientIds[0], doctorIds[0], dateOffset(-5, true), '10:00', 'Chest tightness checkup', 'COMPLETED'],
+      [patientIds[1], doctorIds[4], dateOffset(-4, true), '09:00', 'High fever and fatigue', 'COMPLETED'],
+      [patientIds[2], doctorIds[1], dateOffset(-3, true), '11:00', 'Persistent skin rash', 'COMPLETED'],
+      [patientIds[3], doctorIds[5], dateOffset(-2, true), '10:30', 'Frequent migraines', 'COMPLETED'],
+      [patientIds[4], doctorIds[2], dateOffset(-1, true), '14:00', 'Pediatric wellness consult', 'COMPLETED'],
+      [patientIds[0], doctorIds[4], dateOffset(-1, true), '15:00', 'Seasonal cold', 'CANCELLED'],
+      [patientIds[1], doctorIds[3], dateOffset(-6, true), '10:00', 'Knee pain after run', 'NO_SHOW'],
+      [patientIds[0], doctorIds[0], dateOffset(0, true), '11:30', 'ECG follow-up', 'CONFIRMED'],
+      [patientIds[1], doctorIds[0], dateOffset(0, true), '12:00', 'Blood pressure review', 'CONFIRMED'],
+      [patientIds[2], doctorIds[4], dateOffset(0, true), '10:30', 'Viral fever symptoms', 'CONFIRMED'],
+      [patientIds[3], doctorIds[3], dateOffset(0, true), '15:00', 'Shoulder stiffness', 'CONFIRMED'],
+      [patientIds[4], doctorIds[1], dateOffset(1, true), '11:30', 'Acne treatment plan', 'CONFIRMED'],
+      [patientIds[0], doctorIds[5], dateOffset(2, true), '14:00', 'Headache evaluation', 'CONFIRMED'],
+      [patientIds[2], doctorIds[2], dateOffset(3, true), '10:00', 'Child vaccination schedule', 'CONFIRMED'],
+      [patientIds[3], doctorIds[0], dateOffset(4, true), '16:00', 'Routine cardiac screening', 'CONFIRMED']
     ];
 
     const apptIds = [];

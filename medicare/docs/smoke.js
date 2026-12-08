@@ -25,6 +25,8 @@ async function run() {
   console.log('1. Checking unauthenticated access -> 401');
   const noTok = await req('/appointments');
   assert(noTok.status === 401, `Expected 401 without token, got ${noTok.status}`);
+  const noTokReport = await req('/lab-bookings/1/report');
+  assert(noTokReport.status === 401, `Expected 401 on unauthenticated lab report, got ${noTokReport.status}`);
 
   console.log('2. Logging in all 4 roles');
   const [pat, doc, pharma, admin] = await Promise.all([
@@ -35,16 +37,23 @@ async function run() {
   ]);
   const auth = (t) => ({ Authorization: `Bearer ${t}` });
 
-  console.log('3. Checking role protection (patient cannot access admin stats -> 403)');
+  console.log('3. Checking role protection (patient -> admin 403, pharmacist -> Rx 200)');
   const forbid = await req('/admin/stats', { headers: auth(pat.token) });
   assert(forbid.status === 403, `Expected 403 for patient->admin, got ${forbid.status}`);
+  const pharmaRx = await req('/prescriptions', { headers: auth(pharma.token) });
+  assert(pharmaRx.status === 200, `Expected 200 for pharmacist->prescriptions, got ${pharmaRx.status}`);
 
-  console.log('4. Finding doctor & available slot, testing double-book -> 409');
+  console.log('4. Finding doctor, checking specializations/calendar, testing double-book -> 409');
+  const specs = await req('/doctors/specializations');
+  assert(specs.status === 200 && specs.body.includes('Cardiology'), 'Expected specializations endpoint');
   const docs = await req('/doctors?search=fever');
   assert(docs.status === 200 && docs.body.data.length > 0, 'Expected symptom search fever->General Physician');
   const targetDoc = docs.body.data[0];
   const nextSlot = targetDoc.next_slot;
   assert(nextSlot && nextSlot.date && nextSlot.time, 'Expected next_slot on doctor');
+
+  const cal = await req(`/doctors/${targetDoc.id}/calendar?month=${nextSlot.date.slice(0, 7)}`);
+  assert(cal.status === 200 && Array.isArray(cal.body.days), 'Expected calendar days array');
 
   const book1 = await req('/appointments', {
     method: 'POST',
@@ -61,14 +70,21 @@ async function run() {
   });
   assert(book2.status === 409, `Expected 409 on double book, got ${book2.status}`);
 
-  console.log('5. Verifying patient data isolation (Rahul cannot cancel Priya appt or read Priya Rx)');
+  console.log('5. Verifying patient data isolation & completed-visit review rule');
   const stealCancel = await req(`/appointments/${book1.body.id}/cancel`, { method: 'PUT', headers: auth(pat2.token) });
   assert(stealCancel.status === 403, `Expected 403 on cross-patient cancel, got ${stealCancel.status}`);
   const pat1RxList = await req('/prescriptions', { headers: auth(pat.token) });
   assert(pat1RxList.status === 200 && pat1RxList.body.data.length > 0, 'Expected Priya to have seeded Rx');
-  const priyaRxId = pat1RxList.body.data[0].id;
-  const stealRx = await req(`/prescriptions/${priyaRxId}`, { headers: auth(pat2.token) });
+  const stealRx = await req(`/prescriptions/${pat1RxList.body.data[0].id}`, { headers: auth(pat2.token) });
   assert(stealRx.status === 403, `Expected 403 on cross-patient Rx read, got ${stealRx.status}`);
+  const stealLab = await req('/lab-bookings/1/report', { headers: auth(pat2.token) });
+  assert(stealLab.status === 403, `Expected 403 on cross-patient lab report, got ${stealLab.status}`);
+  const unvisitedReview = await req(`/doctors/${targetDoc.id}/reviews`, {
+    method: 'POST',
+    headers: auth(pat.token),
+    body: JSON.stringify({ rating: 5, comment: 'Never visited' })
+  });
+  assert(unvisitedReview.status === 403, `Expected 403 when reviewing without completed visit, got ${unvisitedReview.status}`);
 
   console.log('6. Testing pharmacy qty > stock -> 400 and stock decrement on valid order');
   const medsRes = await req('/medicines?limit=100');
@@ -94,7 +110,7 @@ async function run() {
   const medAfter = medsAfter.body.data.find((m) => m.id === med.id);
   assert(medAfter.stock === origStock - 2, `Expected stock ${origStock - 2}, got ${medAfter.stock}`);
 
-  console.log('7. Testing pharmacist order fulfilment, doctor queue, and admin stats/CSV');
+  console.log('7. Testing pharmacist order fulfilment, doctor queue/profile, and admin stats/CSV');
   const fulfil = await req(`/orders/${validOrder.body.id}/status`, {
     method: 'PUT',
     headers: auth(pharma.token),
@@ -106,7 +122,7 @@ async function run() {
   assert(dQueue.status === 200 && Array.isArray(dQueue.body), 'Expected doctor queue array');
 
   const aStats = await req('/admin/stats', { headers: auth(admin.token) });
-  assert(aStats.status === 200 && aStats.body.totalDoctors >= 6, 'Expected admin stats');
+  assert(aStats.status === 200 && aStats.body.totalDoctors >= 6 && typeof aStats.body.departmentsCount === 'number', 'Expected admin stats');
 
   const csvRes = await fetch(`${BASE}/admin/export/appointments.csv`, { headers: auth(admin.token) });
   assert(csvRes.status === 200, 'Expected 200 for CSV export');

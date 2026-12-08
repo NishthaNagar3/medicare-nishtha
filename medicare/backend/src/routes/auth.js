@@ -82,8 +82,9 @@ router.get('/me', authenticate, asyncHandler(async (req, res) => {
 }));
 
 router.put('/me', authenticate, asyncHandler(async (req, res) => {
-  const { name, phone, age, gender, blood_group, address, allergies, emergency_contact, bio, timings, weekly_off, is_available } = req.body;
+  const { name, phone, age, gender, blood_group, address, allergies, emergency_contact, bio, timings, weekly_off, is_available, consultation_fee, specialization } = req.body;
   if (phone && !PHONE_RE.test(String(phone))) throw new AppError('Phone must be 10 digits', 400);
+  if (consultation_fee !== undefined && Number(consultation_fee) < 0) throw new AppError('Consultation fee must be non-negative', 400);
 
   await pool.query(
     'UPDATE users SET name=COALESCE($1,name), phone=COALESCE($2,phone), updated_at=NOW() WHERE id=$3',
@@ -97,8 +98,8 @@ router.put('/me', authenticate, asyncHandler(async (req, res) => {
     );
   } else if (req.user.role === 'DOCTOR') {
     await pool.query(
-      'UPDATE doctors SET bio=COALESCE($1,bio), timings=COALESCE($2,timings), weekly_off=COALESCE($3,weekly_off), is_available=COALESCE($4,is_available) WHERE user_id=$5',
-      [bio ?? null, timings ? JSON.stringify(timings) : null, weekly_off ?? null, is_available ?? null, req.user.id]
+      'UPDATE doctors SET bio=COALESCE($1,bio), timings=COALESCE($2,timings), weekly_off=COALESCE($3,weekly_off), is_available=COALESCE($4,is_available), consultation_fee=COALESCE($5,consultation_fee), specialization=COALESCE($6,specialization) WHERE user_id=$7',
+      [bio ?? null, timings ? JSON.stringify(timings) : null, weekly_off ?? null, is_available ?? null, consultation_fee ?? null, specialization?.trim() || null, req.user.id]
     );
   }
   const { rows } = await pool.query('SELECT id,role,name,email,phone,is_active FROM users WHERE id=$1', [req.user.id]);
