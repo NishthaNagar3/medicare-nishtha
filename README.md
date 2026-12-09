@@ -38,16 +38,47 @@ Many hospitals and clinics still run on paper, phone calls, and WhatsApp:
 
 ## Screenshots
 - **Login Page**
+  Light Theme:
+  <img width="1907" height="863" alt="image" src="https://github.com/user-attachments/assets/1a0788f8-91ed-4d6f-aacb-70da8cc0a857" />
+  <img width="1901" height="868" alt="image" src="https://github.com/user-attachments/assets/f8535576-2007-4fd0-af28-d0ae07b712c2" />
+  Dark Theme:
+  <img width="1895" height="866" alt="image" src="https://github.com/user-attachments/assets/95f8ec84-ee79-47b6-a648-678ac4cffc61" />
   
 - **Patient Portal**
+  <img width="1897" height="863" alt="image" src="https://github.com/user-attachments/assets/750af03c-eba3-4627-af52-eeb7c1c7f7be" />
+  <img width="1900" height="867" alt="image" src="https://github.com/user-attachments/assets/eca50883-317e-4aed-91e2-dcef58f92dee" />
+  <img width="1902" height="867" alt="image" src="https://github.com/user-attachments/assets/4b749e66-4532-45c2-946e-bc7d66bf5399" />
+  <img width="1897" height="865" alt="image" src="https://github.com/user-attachments/assets/227d3705-bf12-41d1-94f0-2e81e9c976d5" />
+  <img width="1892" height="867" alt="image" src="https://github.com/user-attachments/assets/ecf7f7b2-7a65-419f-862f-9e6f5ced6fa6" />
+  <img width="1901" height="873" alt="image" src="https://github.com/user-attachments/assets/b58ab322-d9c9-497a-9859-c842ba9992b9" />
+  <img width="1895" height="862" alt="image" src="https://github.com/user-attachments/assets/b45482d8-1be1-4a7a-94b6-9545575d24aa" />
 
 - **Doctor Portal**
+  <img width="1917" height="870" alt="image" src="https://github.com/user-attachments/assets/3d08f131-3986-4c04-b54c-980ff3509045" />
+  <img width="1917" height="870" alt="image" src="https://github.com/user-attachments/assets/d63ca56f-2f3d-4c36-b4fa-9cfaa09b2d25" />
+  <img width="1892" height="866" alt="image" src="https://github.com/user-attachments/assets/08b04f55-6020-4242-a0ae-7884afa5b048" />
+  <img width="1900" height="870" alt="image" src="https://github.com/user-attachments/assets/572df070-b62f-499b-8783-9ed8d9af60af" />
+  <img width="1901" height="863" alt="image" src="https://github.com/user-attachments/assets/202099a2-5d2e-4d69-888c-24b05b839ce0" />
+  <img width="1912" height="867" alt="image" src="https://github.com/user-attachments/assets/8a917231-69f7-492a-9109-644df9565ae8" />
+  <img width="1897" height="875" alt="image" src="https://github.com/user-attachments/assets/28d01db7-54ca-4f81-b1e6-ae7bfc51b30c" />
 
 - **Pharmacist Portal**
+  <img width="1917" height="872" alt="image" src="https://github.com/user-attachments/assets/6dbb9642-5042-4a6e-aa68-3aa68f83a733" />
+  <img width="1896" height="872" alt="image" src="https://github.com/user-attachments/assets/565082a5-27ed-4471-9a14-16c73e149ef2" />
+  <img width="1897" height="871" alt="image" src="https://github.com/user-attachments/assets/fbbf0c3f-0bc8-4df9-8688-512865608155" />
+  <img width="1901" height="867" alt="image" src="https://github.com/user-attachments/assets/43cc00a6-b99f-4d5b-9c29-f809a751c483" />
+  <img width="1917" height="867" alt="image" src="https://github.com/user-attachments/assets/58fce7dd-6ecf-4798-abde-25779b81c110" />
 
 - **Admin Portal**
+  <img width="1901" height="861" alt="image" src="https://github.com/user-attachments/assets/6e100221-9cb1-48d8-a605-45b69acc66b8" />
+  <img width="1897" height="866" alt="image" src="https://github.com/user-attachments/assets/b206059e-7d15-427c-9405-996bfe3a35e8" />
+  <img width="1917" height="865" alt="image" src="https://github.com/user-attachments/assets/ec1cd901-7327-4145-b27a-d6df990154d8" />
+  <img width="1895" height="867" alt="image" src="https://github.com/user-attachments/assets/508e1d02-5f20-40d9-82ff-2ef435784e6b" />
+  <img width="1902" height="867" alt="image" src="https://github.com/user-attachments/assets/2f78ba75-d6ba-46a6-bcdd-6a55a18e1b46" />
+  <img width="1901" height="872" alt="image" src="https://github.com/user-attachments/assets/559bb702-e4db-41ee-a5a7-154697b10e60" />
+  <img width="1905" height="866" alt="image" src="https://github.com/user-attachments/assets/7b44907c-5df2-4f1f-9ab9-6a666e9f72c6" />
+  <img width="1917" height="875" alt="image" src="https://github.com/user-attachments/assets/dcc53453-c0a9-4275-b4ca-ef7795d78bcf" />
 
-- **MediBot Assisstant**
 
 ## 10-Minute Setup
 ### 1. Database Restore (or Fresh Seed)
