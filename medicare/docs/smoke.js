@@ -124,8 +124,24 @@ async function run() {
   const aStats = await req('/admin/stats', { headers: auth(admin.token) });
   assert(aStats.status === 200 && aStats.body.totalDoctors >= 6 && typeof aStats.body.departmentsCount === 'number', 'Expected admin stats');
 
+  const a7d = await req('/admin/appointments-7d', { headers: auth(admin.token) });
+  assert(a7d.status === 200 && a7d.body.length === 7 && a7d.body[0].dayLabel, 'Expected 7-day line chart data with dayLabel');
+
+  const aPats = await req('/admin/patients', { headers: auth(admin.token) });
+  assert(aPats.status === 200 && typeof aPats.body.data[0]?.total_visits === 'number', 'Expected total_visits on admin patients');
+
   const csvRes = await fetch(`${BASE}/admin/export/appointments.csv`, { headers: auth(admin.token) });
   assert(csvRes.status === 200, 'Expected 200 for CSV export');
+
+  console.log('8. Testing MediBot /api/ai/chat role-scoped responses and clinical safety');
+  const aiGuest = await req('/ai/chat', { method: 'POST', body: JSON.stringify({ message: 'How do I sign in?' }) });
+  assert(aiGuest.status === 200 && aiGuest.body.provider === 'deterministic-copilot', 'Expected guest MediBot response');
+
+  const aiSafety = await req('/ai/chat', { method: 'POST', headers: auth(pat.token), body: JSON.stringify({ message: 'Can you diagnose chest pain and prescribe dosage?' }) });
+  assert(aiSafety.status === 200 && aiSafety.body.reply.includes('Clinical Safety Notice'), 'Expected MediBot safety guard');
+
+  const aiAdmin = await req('/ai/chat', { method: 'POST', headers: auth(admin.token), body: JSON.stringify({ message: 'Summarize hospital metrics' }) });
+  assert(aiAdmin.status === 200 && aiAdmin.body.reply.includes('Hospital snapshot'), 'Expected Admin MediBot summary');
 
   console.log('ALL SMOKE TESTS PASSED!');
 }

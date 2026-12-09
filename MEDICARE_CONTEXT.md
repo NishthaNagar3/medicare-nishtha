@@ -1,6 +1,6 @@
 # MediCare — Project Context & Live Progress Tracker
 
-> **Purpose:** Persistent handoff and progress file for **MediCare — Smart Hospital & Pharmacy Management System**. Updated after every completed milestone so work can resume seamlessly.
+> **Purpose:** Single source of truth for **MediCare — Smart Hospital & Pharmacy Management System** architecture, design system, role permissions, API contracts, verification status, and remaining manual submission tasks.
 
 ---
 
@@ -10,22 +10,30 @@
 - **Public GitHub Repo:** https://github.com/NishthaNagar3/medicare-nishtha (`PUBLIC`)
 - **Workspace Root:** `c:\Users\Acer\OneDrive\Desktop\Internship_Assessment\CancardAssessment`
 - **Tech Stack:**
-  - **Frontend:** React 18, Vite 7, Tailwind CSS 3, React Router 6, Axios, Recharts, `react-hook-form` (`http://localhost:5173`)
-  - **Backend:** Node.js v20+, Express 4, JWT (`jsonwebtoken`), `bcrypt`, `pg` (raw SQL, no ORM), `cors` (`http://localhost:5000`)
+  - **Frontend:** React 18, Vite 7, Tailwind CSS 3 (`darkMode: 'class'`), React Router 6, Axios, `react-hook-form`, Custom Interactive SVG Analytics (`http://localhost:5173`)
+  - **Backend:** Node.js v20+, Express 4, JWT (`jsonwebtoken`), `bcrypt`, `pg` (raw parameterized SQL, no ORM), `cors` (`http://localhost:5000`)
   - **Database:** PostgreSQL 15+ (verified on local PostgreSQL 19 on `localhost:5432`, DB: `medicare`)
-- **Demo Logins:**
-  - Admin: `admin@medicare.in` / `admin123`
-  - Doctor: `dr.rao@medicare.in` / `doctor123`
-  - Patient: `priya@medicare.in` / `patient123`
-  - Pharmacist: `pharma@medicare.in` / `pharma123`
+- **Demo Logins (verified in `medicare/database/seed.js` & `smoke.js`):**
+  - **Patient:** `priya@medicare.in` / `patient123`
+  - **Doctor:** `dr.rao@medicare.in` / `doctor123`
+  - **Pharmacist:** `pharma@medicare.in` / `pharma123`
+  - **Admin:** `admin@medicare.in` / `admin123`
 
 ---
 
-## 2. Folder & File Structure
+## 2. Design System Tokens & Glassmorphic UI
+- **Light Mode:** Canvas `#EAF4F2`, Primary Teal `#0F766E` (hover `#0D5D56`), Frosted cards `.glass-card` (`rgba(255,255,255,0.78)`, `blur(20px) saturate(145%)`, border `rgba(15,118,110,0.18)`), Crisp white modals `.glass-modal` (`#FFFFFF`, `#0F172A` text, `0 28px 64px -12px rgba(6,52,49,0.26)`).
+- **Dark Mode:** Canvas `#061016`, Primary Teal `#14B8A6` (hover `#0D9488`), Deep translucent cards (`rgba(12,27,36,0.64)`, border `rgba(45,212,191,0.18)`), Dark frosted modals (`rgba(12,30,40,0.96)`).
+- **Sidebar & Ambient Layer:** Deep gradient `#063431 -> #094B45 -> #0F766E`, collapsible `264px -> 80px` with centered `40x40` `+` expand button when collapsed, opaque active tab gradient vs translucent (`0.56 -> 0.88` hover) inactive tabs. Fixed `AmbientBackground` with blurred radial glows, 48px clinical `+` SVG grid (`plusGridDrift`), mouse parallax (`translate3d`), and `prefers-reduced-motion` support.
+- **Hover Interactions:** `.hover-lift-card` (`translateY(-4px)` + teal-tinted shadow).
+
+---
+
+## 3. Folder & File Structure
 ```text
 CancardAssessment/
-├── MEDICARE_CONTEXT.md              # This context & progress file
-├── PROGRESS.md                      # Short status checklist
+├── MEDICARE_CONTEXT.md              # Project context & progress tracker
+├── PROGRESS.md                      # Milestone checklist
 ├── README.md                        # Setup, demo logins, edge cases, limitations
 ├── .gitignore                       # Ignores node_modules/, .env, dist/
 └── medicare/
@@ -41,14 +49,14 @@ CancardAssessment/
     │       ├── app.js, server.js, db.js
     │       ├── middleware/auth.js   # JWT verify + role authorization + active check
     │       ├── utils/{errors.js, slots.js}
-    │       └── routes/{auth.js, doctors.js, appointments.js, prescriptions.js, pharmacy.js, labs.js, admin.js, dashboards.js}
+    │       └── routes/{auth.js, doctors.js, appointments.js, prescriptions.js, pharmacy.js, labs.js, admin.js, dashboards.js, ai.js}
     ├── frontend/
     │   ├── .env.example             # VITE_API_URL
     │   └── src/
     │       ├── App.jsx, main.jsx, index.css
     │       ├── api/client.js
-    │       ├── context/AuthContext.jsx
-    │       ├── components/{Layout.jsx, UI.jsx}
+    │       ├── context/{AuthContext.jsx, ThemeContext.jsx}
+    │       ├── components/{AmbientBackground.jsx, Layout.jsx, MediBot.jsx, UI.jsx}
     │       └── pages/
     │           ├── {Login.jsx, Register.jsx, NotFound.jsx}
     │           ├── patient/{PatientDashboard, FindDoctors, DoctorProfile, BookAppointment, MyAppointments, MyPrescriptions, Pharmacy, LabTests, Profile}.jsx
@@ -57,47 +65,33 @@ CancardAssessment/
     │           └── admin/{AdminDashboard, AdminDoctors, AdminPatients, AdminRecords, AdminPrescriptions}.jsx
     └── docs/
         ├── api.md                   # Mermaid ER diagram + endpoint reference
-        └── smoke.js                 # Automated Node API smoke tests
+        └── smoke.js                 # Automated Node API & AI smoke tests
 ```
 
 ---
 
-## 3. What Is Completed
-- **Database Schema, Seeding & Dump:**
-  - 12-table PostgreSQL schema (`schema.sql`) with partial unique index `(doctor_id, appointment_date, slot_time) WHERE status <> 'CANCELLED'`.
-  - Sunday-safe relative-date seeder (`seed.js`) + SQL inserts (`seed.sql`) + clean UTF-8 without BOM `medicare_dump.sql` (verified restore into `medicare_test` with `ON_ERROR_STOP=1` -> 13 users restored).
-- **Backend REST APIs & Business Rules (All Verified):**
-  - Auth & Profile (`/auth/register`, `/auth/login`, `/me`, `/me/password`), including Doctor editing `timings`, `consultation_fee`, `specialization`, `weekly_off`, `bio`.
-  - Doctors (`/doctors/specializations`, `/doctors` symptom-aware search/filters/sort/pagination/next_slot, `/doctors/:id`, `/doctors/:id/calendar`, `/doctors/:id/slots`, `/doctors/:id/reviews` restricted to patients with `COMPLETED` appointments).
-  - Appointments (`POST`, `GET` scoped, `cancel`, `reschedule`, `status`, `/doctor/queue`) with `409` double-book & patient overlap checks.
-  - Prescriptions (`POST` blocking `CANCELLED`/`NO_SHOW`, `GET` allowing `PATIENT`/`DOCTOR`/`PHARMACIST`/`ADMIN`, `/print` HTML).
-  - Pharmacy (`/medicines` CRUD + soft delete + flags, transactional `POST /orders` with `SELECT ... FOR UPDATE`, `/orders/:id/status`).
-  - Labs (`/lab-tests`, `/lab-bookings`, `/lab-bookings/:id/status`, `/lab-bookings/:id/report` protected by JWT + ownership check).
-  - Admin (`/admin/stats` with KPI sublabels, `/admin/appointments-7d`, `/admin/patients-by-department`, doctor/patient/pharmacist CRUD, `/admin/users/:id/toggle-active`, `/admin/export/appointments.csv`).
-- **Frontend SPA (Restyled & Complete):**
-  - Shared `UI.jsx` (`Avatar`, `Button`, `Card`, `KpiCard`, `StatusPill`, `DataTable`, `EmptyState`, `Skeleton`, `ErrorBanner`, `ToastProvider`) and `Layout.jsx` (`Sidebar` + mobile drawer + notification dropdown).
-  - Split-screen `Login.jsx` (4 role cards + Role dropdown + Demo box), `Register.jsx`, `NotFound.jsx`.
-  - Patient Portal: `PatientDashboard` (Namaste header, 4 KPIs, Next Appointment actions, 2x2 Quick Actions, clickable Recent Visits table), `FindDoctors` (API chips, 3-col cards, Filters panel), `DoctorProfile`, `BookAppointment` (full month calendar with pale-yellow fully-booked days + navy summary bar), `MyAppointments`, `MyPrescriptions` (two-column Rx + Pharmacy side panel + PDF print), `Pharmacy`, `LabTests` (JWT Blob PDF download), `Profile`.
-  - Doctor Portal: `DoctorDashboard`, `DoctorQueue` (Complete/No-show, Write Rx + Order Lab inside Rx modal), `DoctorAppointments`, `DoctorPrescriptions`, `DoctorLabs`, `Profile`.
-  - Pharmacist Portal: `PharmacistDashboard`, `PharmacistMedicines`, `PharmacistOrders`, `PharmacistLabs`, `Profile`.
-  - Admin Portal: `AdminDashboard` (tallest bar amber `#F59E0B`, donut center total + %, KPI green sublabels, CSV export), `AdminDoctors` (Add/Edit Doctor + Add/List Pharmacist + Toggle Active), `AdminPatients` (Edit Patient + Toggle Active), `AdminRecords` (Appointments + Orders + Admin actions), `AdminPrescriptions`, `Medicines`, `Labs`, `Settings`.
-- **Verification Completed:**
-  - `npm run build` (`vite build`) passed cleanly (0 errors).
-  - `node medicare/docs/smoke.js` passed all checks (401 auth + lab report, 4-role logins, 403 isolation + review guard, 200 pharmacist Rx, specializations + calendar, 409 double-book, 400 qty>stock, stock decrement, order delivery, doctor queue, admin stats, CSV export).
+## 4. Role Permissions, Portals & API Contracts
+- **Strict Role Isolation:** No role-switching controls exist inside any authenticated portal, header, sidebar, or MediBot; switching roles requires `Sign Out` and logging in on `/login`. Backend enforces JWT (`401`) and role authorization (`403`) plus user `is_active` checks on every protected route.
+- **Patient Portal (7 Tabs):** `Dashboard` (4 clickable KPIs, Next Appointment View/Reschedule/Cancel, Quick Actions, Recent Visits), `My Appointments`, `Find Doctors` (symptom search, specialty chips, filters, Doctor Profile modal, Book Consultation modal), `Prescriptions` (pills, dosage table, verified e-Rx indicator, Print PDF modal, Pharmacy quick-order sidebar), `Lab Tests` (booking + JWT Blob PDF report preview), `Pharmacy` (catalog + slide-over Atomic Cart Drawer via `POST /api/orders` `SELECT ... FOR UPDATE`), `Profile` (clinical Allergy alert + password update).
+- **Doctor Portal (6 Tabs):** `Dashboard`, `Today's Queue` (slot order, allergy highlights, Complete/No-show, Write Rx modal with allergy warning banner + formulary chips + optional lab requisition, Order Lab modal), `My Appointments`, `Prescriptions` (Print PDF modal), `Lab Orders` (View PDF modal), `Profile` (specialization, fee, shift start/end, slot duration, weekly off, bio).
+- **Pharmacist Portal (5 Tabs):** `Dashboard`, `Medicines` (inline add, status filters, CSV export, Edit modal with `+10`/`+50` quick restock, soft delete), `Orders` (status filters, Mark Delivered, atomic Cancel stock restore), `Lab Bookings` (status filters, `BOOKED -> SAMPLE_COLLECTED -> REPORT_READY`), `Profile`.
+- **Admin Portal (8 Tabs):** `Overview` (4 clickable KPIs, animated cubic-bezier SVG 7-day line chart with hover guides/tooltips, interactive SVG department donut chart with outward slice lift & center readout, Latest Appointments, Low Stock, Recent Registrations, CSV export), `Doctors & Staff` (`+ Add Doctor` & `+ Add Pharmacist` modals, side-by-side directories, Edit & Activate/Deactivate), `Patients` (ID, contact, demographics, blood group, allergy badge, `total_visits`, Edit & Toggle Active), `Appointments & Orders`, `Prescriptions` (audit + Print PDF), `Medicines`, `Lab Tests`, `Settings`.
+- **MediBot AI (`MediBot.jsx` + `POST /api/ai/chat`):** Persistent `58x58` floating launcher (`bottom: 22px; right: 22px; z-index: 90`) with custom SVG cute blinking robot face; `360x380` chat window with role-scoped subtitles (`Login Helper`, `Patient Health Guide`, `Doctor Clinical Copilot`, `Dispensary Copilot`, `Hospital Operations Copilot`), real-action quick chips, clinical safety guardrails, and transparent deterministic DB-backed fallback (`provider: "deterministic-copilot"`).
 
 ---
 
-## 4. Remaining Manual Submission Steps (User Action)
-1. **Live Browser Walkthrough & Screenshots:** Start backend (`cd medicare/backend; npm start`) + frontend (`cd medicare/frontend; npm run dev`), walk through all 4 roles in Chrome/Edge, capture screenshots, and add them to `README.md`.
-2. **Record Working Video (3–6 min with voice-over):** Record (1) backend + frontend running, (2) Patient login -> search doctor -> book slot -> confirmation, (3) Doctor queue -> Complete -> write Rx, (4) Patient orders medicines -> stock decreases, (5) Admin dashboard updates, (6) Edge case (double-booking / out-of-stock). Upload unlisted with anyone-with-link access and verify in incognito.
-3. **Send Submission Email:** Share (1) public GitHub repo link (`https://github.com/NishthaNagar3/medicare-nishtha`), (2) `medicare/database/medicare_dump.sql`, (3) working video link, (4) all 4 demo logins, and (5) tech stack choices.
+## 5. Verification Status & Remaining Manual Steps
 
----
+### Completed & Verified (Automated)
+- [x] **Milestone 1:** Adaptive Light/Dark glassmorphic tokens, `AmbientBackground`, frosted split-screen `Login.jsx` & `Register.jsx` (`bf0c816`).
+- [x] **Milestone 2:** Role-isolated `Layout.jsx`, collapsible `264px -> 80px` sidebar, Notifications Bell popover, slide-over Patient Cart Drawer (`cbe56f5`).
+- [x] **Milestone 3:** Patient portal (`a51e344`), Doctor/Pharmacist/Admin portals + modals + animated SVG line & donut charts (`0f80b1c`).
+- [x] **Milestone 4:** `MediBot.jsx` + `POST /api/ai/chat` integrated; `npm run build` (`vite build`) passed (`124` modules, 0 errors); `node medicare/docs/smoke.js` passed all 8 checks against PostgreSQL (401, 4-role logins, 403 isolation, review guard, calendar, 409 double-book, 400 qty>stock, stock decrement, order delivery, admin stats/7d/patients `total_visits`/CSV, MediBot role & clinical safety checks).
+- [x] **DB Dump & Restore:** Clean UTF-8 `medicare_dump.sql` + `seed.sql` verified via `psql -v ON_ERROR_STOP=1`.
 
-## 5. Session Log
-- **2026-12-08 (Audit):** Audited codebase against `MediCare_Skill_Evaluation_Task (2).pdf`; logged DB dump UTF-16LE issue, backend rule gaps, and UI gaps.
-- **2026-12-08 (Completed Implementation):** Patched all backend rule gaps (`labs`, `doctors`, `prescriptions`, `auth`, `admin`, `seed.js`), restyled and completed all 4 portals per design spec, rebuilt frontend (`vite build`), re-ran expanded `smoke.js` (all passed), exported clean UTF-8 `medicare_dump.sql` + `seed.sql` using PostgreSQL 19, and verified `psql` restore (`13` users restored cleanly).
-- **2026-12-09 (Milestone 1 — Glassmorphic Design System & Split-Screen Login):** Added Light (`#EAF4F2`) & Dark (`#061016`) theme tokens + `ThemeContext`, `.glass-card`/`.glass-modal`/`.hover-lift-card` utilities, animated 48px clinical `+` SVG ambient background (`AmbientBackground.jsx`) with mouse parallax & reduced-motion support, and split-screen frosted `Login.jsx` (46%/54% panels, 4 role cards + segmented tabs, Sign In/Register toggle, show/hide password, demo autofill).
-- **2026-12-09 (Milestone 2 — Collapsible Role-Isolated Shell, Cart Drawer & Notifications):** Upgraded `UI.jsx` (`Modal` `.glass-modal`, `.hover-lift-card`, dark-mode typography/badges) and `Layout.jsx` (264px->80px collapsible sidebar with centered 40x40 `+` expand trigger, opaque active tab gradient vs 0.56->0.88 translucent inactive tabs, zero cross-role switching, top utility bar with theme toggle, Patient slide-over Atomic Cart Drawer, and expandable Notifications Bell Popover with deep-links & Mark all read).
-- **2026-12-09 (Milestone 3 — Role Portals, Modal Editors & Animated SVG Analytics):** Upgraded all 4 portals (Patient: clickable KPIs, Doctor Profile & Booking modals, Print PDF preview, Lab PDF preview, Allergy alert; Doctor: Allergy clinical warning in Queue & Write Rx modal, optional Lab requisition, Print/PDF modals; Pharmacist: status filters, CSV export, Edit Medicine modal with +10/+50 quick restock, atomic Order cancel & Lab progression; Admin: clickable KPIs, animated SVG 7-day cubic-bezier line chart with hover guides & clinical tooltips, interactive SVG department donut chart with outward slice lift & center readout, + Add Doctor/+ Add Pharmacist modals, side-by-side directories, Patient directory with total visits & allergy badge).
-- **Remaining Milestones:** Milestone 4 (Cute Floating MediBot AI Assistant & Final Verification / Context Sync).
+### Known Limitations & Remaining User Steps
+- **AI Provider Mode:** `POST /api/ai/chat` currently runs in transparent deterministic DB-backed copilot mode (no external LLM API key configured in `.env`).
+- **Live Browser & Submission Deliverables (User Action):**
+  1. Restart your backend terminal (`cd medicare/backend; npm start`) and frontend (`cd medicare/frontend; npm run dev`) so the latest `/api/ai/chat` and updated UI are live.
+  2. Do a visual walkthrough in Light & Dark modes across all 4 roles and add screenshots to `README.md`.
+  3. Record the 3–6 minute voice-over demo video and send the final submission email.

@@ -8,6 +8,7 @@ import pharmacyRoutes from './routes/pharmacy.js';
 import labRoutes from './routes/labs.js';
 import adminRoutes from './routes/admin.js';
 import dashboardRoutes from './routes/dashboards.js';
+import aiRoutes from './routes/ai.js';
 import { AppError, errorHandler } from './utils/errors.js';
 
 const app = express();
@@ -23,6 +24,7 @@ app.use('/api', pharmacyRoutes);
 app.use('/api', labRoutes);
 app.use('/api', adminRoutes);
 app.use('/api', dashboardRoutes);
+app.use('/api', aiRoutes);
 
 app.use((_req, _res, next) => next(new AppError('Route not found', 404)));
 app.use(errorHandler);

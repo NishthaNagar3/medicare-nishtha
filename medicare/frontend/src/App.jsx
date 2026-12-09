@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, ROLE_HOME, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import AmbientBackground from './components/AmbientBackground';
+import MediBot from './components/MediBot';
 import { ToastProvider } from './components/UI';
 import Layout from './components/Layout';
 import Login from './pages/Login';
@@ -97,6 +98,7 @@ export default function App() {
 
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <MediBot />
         </BrowserRouter>
       </ToastProvider>
     </AuthProvider>

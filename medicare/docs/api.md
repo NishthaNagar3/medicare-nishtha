@@ -78,6 +78,9 @@ erDiagram
 - `GET /api/admin/patients-by-department` — Patient counts by specialization
 - `GET/POST/PUT /api/admin/doctors` — Doctor management
 - `GET/POST /api/admin/pharmacists` — Pharmacist management
-- `GET/PUT /api/admin/patients` — Patient management
+- `GET/PUT /api/admin/patients` — Patient management (with `total_visits`)
 - `PUT /api/admin/users/:id/toggle-active` — Activate/deactivate user
 - `GET /api/admin/export/appointments.csv` — CSV export
+
+### AI Copilot (MediBot)
+- `POST /api/ai/chat` — Role-scoped workflow assistant (`LOGIN`, `PATIENT`, `DOCTOR`, `PHARMACIST`, `ADMIN`) with deterministic DB-backed answers, quick actions, and clinical safety guardrails
