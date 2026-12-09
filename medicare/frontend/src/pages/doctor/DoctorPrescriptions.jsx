@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import api, { apiBase } from '../../api/client';
-import { Button, Card, EmptyState, ErrorBanner, Skeleton, useToast } from '../../components/UI';
+import { Button, Card, EmptyState, ErrorBanner, Modal, Skeleton, useToast } from '../../components/UI';
 
 export default function DoctorPrescriptions() {
   const { toast } = useToast();
@@ -8,6 +8,8 @@ export default function DoctorPrescriptions() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
+  const [printHtml, setPrintHtml] = useState('');
+  const [printId, setPrintId] = useState(null);
 
   const load = () => {
     setLoading(true);
@@ -24,23 +26,22 @@ export default function DoctorPrescriptions() {
     try {
       const token = localStorage.getItem('medicare_token');
       const res = await fetch(`${apiBase}/prescriptions/${id}/print`, { headers: { Authorization: `Bearer ${token}` } });
-      const html = await res.text();
-      const w = window.open('', '_blank');
-      if (w) { w.document.write(html); w.document.close(); }
+      setPrintId(id);
+      setPrintHtml(await res.text());
     } catch {
-      toast('Unable to print prescription', 'error');
+      toast('Unable to load print preview', 'error');
     }
   };
 
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">Prescriptions Written</h1>
-        <p className="text-sm text-slate-500">Digital prescriptions linked to your patient visits</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Prescriptions Written</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Signed e-prescriptions linked to your patient visits</p>
       </div>
       <Card>
         <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient or notes..." className="flex-1 px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient or notes..." className="flex-1 px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg text-sm" />
           <Button type="submit">Search</Button>
         </form>
       </Card>
@@ -48,15 +49,15 @@ export default function DoctorPrescriptions() {
       {loading ? <Skeleton rows={3} /> : !list.length ? <EmptyState icon="📋" title="No prescriptions yet" /> : (
         <div className="space-y-3">
           {list.map((rx) => (
-            <Card key={rx.id} className="space-y-2">
+            <Card key={rx.id} lift className="space-y-2">
               <div className="flex flex-wrap justify-between items-center gap-2">
                 <div>
-                  <div className="font-bold text-slate-800">#RX-{rx.id} • {rx.patient_name}</div>
-                  <div className="text-xs text-slate-500">Visit Date: {rx.appointment_date}</div>
+                  <div className="font-bold text-slate-900 dark:text-white">#RX-{rx.id} • {rx.patient_name}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Visit Date: {rx.appointment_date}</div>
                 </div>
                 <Button variant="secondary" onClick={() => openPrint(rx.id)}>Print PDF</Button>
               </div>
-              <div className="text-xs text-slate-600">
+              <div className="text-xs text-slate-600 dark:text-slate-300">
                 Medicines: {(rx.items || []).map((i) => `${i.medicine_name} (${i.dose}, ${i.frequency})`).join(' • ')}
               </div>
               {rx.notes && <div className="text-xs text-slate-500">Advice: {rx.notes}</div>}
@@ -64,6 +65,14 @@ export default function DoctorPrescriptions() {
           ))}
         </div>
       )}
+
+      <Modal open={!!printHtml} onClose={() => setPrintHtml('')} title={`e-Prescription #RX-${printId}`} maxWidth="max-w-2xl">
+        <iframe title="Rx PDF" srcDoc={printHtml} className="w-full h-96 rounded-lg border border-slate-200 bg-white" />
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => setPrintHtml('')}>Close</Button>
+          <Button onClick={() => { const w = window.open('', '_blank'); if (w) { w.document.write(printHtml); w.document.close(); } }}>Print / Save PDF</Button>
+        </div>
+      </Modal>
     </div>
   );
 }

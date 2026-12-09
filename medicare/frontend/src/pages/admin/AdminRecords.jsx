@@ -38,13 +38,13 @@ export default function AdminRecords() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">All Appointments &amp; Orders</h1>
-        <p className="text-sm text-slate-500">Search and manage hospital-wide bookings and pharmacy orders</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">All Appointments &amp; Orders</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Hospital-wide bookings and pharmacy orders</p>
       </div>
 
       <Card>
         <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient, doctor, or order ID..." className="flex-1 px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient, doctor, or order ID..." className="flex-1 px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg text-sm" />
           <Button type="submit">Search</Button>
         </form>
       </Card>
@@ -53,19 +53,19 @@ export default function AdminRecords() {
       {loading ? <Skeleton rows={4} /> : (
         <div className="grid lg:grid-cols-2 gap-6">
           <Card>
-            <h2 className="text-base font-bold text-slate-800 mb-3">Appointments ({appts.length})</h2>
-            <div className="divide-y divide-slate-100 text-xs">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">Appointments ({appts.length})</h2>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[500px] overflow-y-auto pr-1 text-xs">
               {appts.map((a) => (
                 <div key={a.id} className="py-3 flex flex-wrap justify-between items-center gap-2">
                   <div>
-                    <div className="font-semibold text-slate-800">#{a.id} • {a.patient_name} → {a.doctor_name}</div>
+                    <div className="font-semibold">#{a.id} • {a.patient_name} → {a.doctor_name}</div>
                     <div className="text-slate-500">{a.appointment_date} {a.slot_time}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusPill status={a.status} />
                     {a.status === 'CONFIRMED' && (
-                      <div className="flex gap-1.5">
-                        <button onClick={() => updateApptStatus(a.id, 'COMPLETED')} className="text-[#0F766E] font-semibold">Complete</button>
+                      <div className="flex gap-2">
+                        <button onClick={() => updateApptStatus(a.id, 'COMPLETED')} className="text-[#0F766E] dark:text-[#14B8A6] font-semibold">Complete</button>
                         <button onClick={() => updateApptStatus(a.id, 'CANCELLED')} className="text-red-600 font-semibold">Cancel</button>
                       </div>
                     )}
@@ -76,13 +76,13 @@ export default function AdminRecords() {
           </Card>
 
           <Card>
-            <h2 className="text-base font-bold text-slate-800 mb-3">Pharmacy Orders ({orders.length})</h2>
-            <div className="divide-y divide-slate-100 text-xs">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">Pharmacy Orders ({orders.length})</h2>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[500px] overflow-y-auto pr-1 text-xs">
               {orders.map((o) => (
                 <div key={o.id} className="py-3 flex justify-between items-center gap-2">
                   <div>
-                    <div className="font-semibold text-slate-800">Order #{o.id} • {o.patient_name}</div>
-                    <div className="text-slate-500">₹{o.total_amount}</div>
+                    <div className="font-semibold">Order #{o.id} • {o.patient_name}</div>
+                    <div className="text-slate-500">₹{o.total_amount} • {(o.items || []).map((i) => `${i.medicine_name} x${i.qty}`).join(', ')}</div>
                   </div>
                   <StatusPill status={o.status} />
                 </div>

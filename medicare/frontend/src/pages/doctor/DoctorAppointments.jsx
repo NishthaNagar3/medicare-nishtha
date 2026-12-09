@@ -2,23 +2,26 @@ import { useEffect, useState } from 'react';
 import api from '../../api/client';
 import { Button, Card, DataTable, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
 
+const STATUSES = ['ALL', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW'];
+
 export default function DoctorAppointments() {
   const { toast } = useToast();
   const [list, setList] = useState([]);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
-  const load = () => {
+  const load = (st = statusFilter) => {
     setLoading(true);
     setErr('');
-    api.get('/appointments', { params: { search } })
+    api.get('/appointments', { params: { search, status: st === 'ALL' ? '' : st } })
       .then((r) => setList(r.data.data || []))
       .catch((e) => setErr(e.response?.data?.message || 'Failed to load appointments'))
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [statusFilter]);
 
   const markStatus = async (id, status) => {
     try {
@@ -32,7 +35,7 @@ export default function DoctorAppointments() {
 
   const columns = [
     { key: 'id', label: 'ID', render: (r) => `#${r.id}` },
-    { key: 'patient_name', label: 'Patient', render: (r) => <span className="font-semibold text-slate-800">{r.patient_name}</span> },
+    { key: 'patient_name', label: 'Patient', render: (r) => <span className="font-semibold">{r.patient_name}</span> },
     { key: 'appointment_date', label: 'Date & Slot', render: (r) => `${r.appointment_date} ${r.slot_time}` },
     { key: 'reason', label: 'Reason', render: (r) => r.reason || '-' },
     { key: 'status', label: 'Status', render: (r) => <StatusPill status={r.status} /> },
@@ -42,7 +45,7 @@ export default function DoctorAppointments() {
       render: (r) =>
         r.status === 'CONFIRMED' ? (
           <div className="flex gap-2">
-            <button onClick={() => markStatus(r.id, 'COMPLETED')} className="text-[#0F766E] font-semibold">Complete</button>
+            <button onClick={() => markStatus(r.id, 'COMPLETED')} className="text-[#0F766E] dark:text-[#14B8A6] font-semibold">Complete</button>
             <button onClick={() => markStatus(r.id, 'NO_SHOW')} className="text-red-600 font-semibold">No-show</button>
           </div>
         ) : (
@@ -54,15 +57,28 @@ export default function DoctorAppointments() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">My Appointments</h1>
-        <p className="text-sm text-slate-500">All scheduled and historical patient consultations</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">My Appointments</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Historical and upcoming patient consultations</p>
       </div>
-      <Card>
-        <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2 mb-4">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient or reason..." className="flex-1 px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+      <Card className="space-y-3">
+        <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient or reason..." className="flex-1 px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg text-sm" />
           <Button type="submit">Search</Button>
         </form>
-        {err && <ErrorBanner message={err} onRetry={load} />}
+        <div className="flex flex-wrap gap-2">
+          {STATUSES.map((s) => (
+            <button
+              key={s}
+              onClick={() => setStatusFilter(s)}
+              className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                statusFilter === s ? 'bg-[#0F766E] text-white' : 'bg-[#F0FDFA] dark:bg-teal-500/15 text-[#0F766E] dark:text-[#14B8A6]'
+              }`}
+            >
+              {s.replace('_', ' ')}
+            </button>
+          ))}
+        </div>
+        {err && <ErrorBanner message={err} onRetry={() => load()} />}
         {loading ? <Skeleton rows={3} /> : <DataTable columns={columns} rows={list} emptyTitle="No appointments found" />}
       </Card>
     </div>

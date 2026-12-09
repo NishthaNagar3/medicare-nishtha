@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import api from '../../api/client';
 import { Button, Card, EmptyState, ErrorBanner, Skeleton, StatusPill, useToast } from '../../components/UI';
 
+const FILTERS = ['All', 'BOOKED', 'SAMPLE_COLLECTED', 'REPORT_READY'];
+
 export default function PharmacistLabs() {
   const { toast } = useToast();
   const [bookings, setBookings] = useState([]);
   const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('All');
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
@@ -30,29 +33,44 @@ export default function PharmacistLabs() {
     }
   };
 
+  const filtered = bookings.filter((b) => filter === 'All' || b.status === filter);
+
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">Lab Bookings Management</h1>
-        <p className="text-sm text-slate-500">Update sample collection and report readiness status</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Lab Bookings Management</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Progress diagnostic bookings from Sample Collected to Report Ready</p>
       </div>
-      <Card>
+      <Card className="space-y-3">
         <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search test or patient..." className="flex-1 px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search test or patient..." className="flex-1 px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg text-sm" />
           <Button type="submit">Search</Button>
         </form>
+        <div className="flex flex-wrap gap-2">
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold ${
+                filter === f ? 'bg-[#0F766E] text-white' : 'bg-[#F0FDFA] dark:bg-teal-500/15 text-[#0F766E] dark:text-[#14B8A6]'
+              }`}
+            >
+              {f === 'All' ? 'All' : f.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()).replace(/\B\w+/g, (w) => w.toLowerCase())}
+            </button>
+          ))}
+        </div>
       </Card>
       {err && <ErrorBanner message={err} onRetry={load} />}
-      {loading ? <Skeleton rows={3} /> : !bookings.length ? <EmptyState icon="🧪" title="No lab bookings" /> : (
+      {loading ? <Skeleton rows={3} /> : !filtered.length ? <EmptyState icon="🧪" title="No lab bookings" /> : (
         <div className="space-y-3">
-          {bookings.map((b) => (
-            <Card key={b.id} className="flex flex-wrap items-center justify-between gap-4">
+          {filtered.map((b) => (
+            <Card key={b.id} lift className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-slate-800">#{b.id} • {b.test_name}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">#{b.id} • {b.test_name}</span>
                   <StatusPill status={b.status} />
                 </div>
-                <div className="text-xs text-slate-500 mt-1">Patient: {b.patient_name} • Date: {b.booking_date}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Patient: {b.patient_name} • Date: {b.booking_date}</div>
               </div>
               <div className="flex gap-2">
                 {b.status === 'BOOKED' && (
