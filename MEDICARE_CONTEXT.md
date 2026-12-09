@@ -100,3 +100,9 @@ CancardAssessment/
 ### Latest Sync — UI Blueprint & Dark Mode Blending (`style(ui)`)
 - Normalized dark-mode input/select/textarea, disabled slot/button, and sub-card surfaces across 20 frontend JSX files (`dark:bg-[#08161E]`, `dark:bg-[#0D232E]/80`, `dark:border-teal-400/20`) so Light (`#EAF4F2`) and Dark (`#061016`) glassmorphism blend cohesively without flat slate-grey overrides.
 - Verified production Vite build (`124 modules`), end-to-end `smoke.js` suite (all 8 checks passed including MediBot `/api/ai/chat` clinical safety and role isolation), and clean database reseed (`npm run seed`).
+
+### Final Fix — Dark Mode Canvas, Login Pattern Contrast & Heroicons Sidebars
+- Fixed root `html`/`body`/`#root` light background override in `medicare/frontend/index.html` (`bg-[#EAF4F2] dark:bg-[#061016]`) + inline pre-hydration `.dark` script and synchronized `ThemeContext.jsx`.
+- Updated `AmbientBackground.jsx` and `index.css` (`html.dark .clinical-plus-layer`) so `#061016` obsidian dark mode displays crisp `48px × 48px` clinical `+` crosshairs (`rgba(45, 212, 191, 0.24)`) with soft ambient radial glows without washing out the screen.
+- Updated `Login.jsx` to a full-height 46%/54% split layout with centered translucent `.glass-login-panel` over the live drifting `+` background, clean Heroicons SVGs (brand `+`, theme Sun/Moon, chevron, HIPAA shield), and `Use →` demo autofill rows.
+- Replaced all emoji icons in `Layout.jsx` across Patient (7 tabs), Doctor (6 tabs), Pharmacist (5 tabs), Admin (8 tabs), collapsed expand `+`, Sign Out, and Top Utility Bar (Theme, Cart, Bell) with Heroicons outline SVGs.

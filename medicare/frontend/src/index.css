@@ -7,29 +7,40 @@
   --text-main: #0F172A;
 }
 
-.dark {
+html.dark {
   --bg-canvas: #061016;
   --text-main: #E2E8F0;
 }
 
-body {
-  font-family: 'Inter', sans-serif;
+html,
+body,
+#root {
+  min-height: 100%;
   background-color: var(--bg-canvas);
   color: var(--text-main);
+  font-family: 'Inter', sans-serif;
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.clinical-plus-layer {
+  color: rgba(13, 116, 108, 0.24);
+}
+
+html.dark .clinical-plus-layer {
+  color: rgba(45, 212, 191, 0.24);
 }
 
 .dark input:not([type="checkbox"]):not([type="radio"]),
 .dark select,
 .dark textarea {
-  background-color: rgba(8, 22, 30, 0.82);
-  border-color: rgba(45, 212, 191, 0.22);
-  color: #E2E8F0;
+  background-color: rgba(15, 23, 42, 0.90);
+  border-color: rgba(51, 65, 85, 0.9);
+  color: #F1F5F9;
 }
 
 .dark input::placeholder,
 .dark textarea::placeholder {
-  color: #64748B;
+  color: #94A3B8;
 }
 
 .dark input:focus,
@@ -48,10 +59,10 @@ body {
 }
 
 .dark .glass-card {
-  background: rgba(10, 25, 34, 0.72);
+  background: rgba(12, 27, 36, 0.64);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid rgba(45, 212, 191, 0.20);
+  border: 1px solid rgba(45, 212, 191, 0.18);
   box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(94, 234, 212, 0.06);
 }
 
@@ -63,10 +74,10 @@ body {
 }
 
 .dark .glass-login-panel {
-  background: rgba(11, 27, 35, 0.76);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(45, 212, 191, 0.22);
+  background: rgba(11, 27, 35, 0.74);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(45, 212, 191, 0.28);
 }
 
 .glass-modal {

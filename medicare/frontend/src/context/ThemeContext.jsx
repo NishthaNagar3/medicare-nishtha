@@ -3,17 +3,15 @@ import { createContext, useContext, useEffect, useState } from 'react';
 const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  const [dark, setDark] = useState(() => localStorage.getItem('medicare_theme') === 'dark');
+  const [dark, setDark] = useState(() => {
+    const isDark = localStorage.getItem('medicare_theme') === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    return isDark;
+  });
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (dark) {
-      root.classList.add('dark');
-      localStorage.setItem('medicare_theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('medicare_theme', 'light');
-    }
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('medicare_theme', dark ? 'dark' : 'light');
   }, [dark]);
 
   return (
