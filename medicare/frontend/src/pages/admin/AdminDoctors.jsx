@@ -32,6 +32,14 @@ export default function AdminDoctors() {
 
   useEffect(() => { load(); }, []);
 
+  useEffect(() => {
+    const onBot = (e) => {
+      if (e.detail?.action === 'open_add_doctor') setAddDocOpen(true);
+    };
+    window.addEventListener('medicare:bot-action', onBot);
+    return () => window.removeEventListener('medicare:bot-action', onBot);
+  }, []);
+
   const addDoctor = async (e) => {
     e.preventDefault();
     try {

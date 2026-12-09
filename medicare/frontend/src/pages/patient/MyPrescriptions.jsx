@@ -174,7 +174,7 @@ export default function MyPrescriptions() {
                           Notify
                         </button>
                       ) : (
-                        <Button onClick={() => { addToCart(m, 1); toast(`Added ${m.name}`); }}>Add</Button>
+                        <Button onClick={() => { addToCart(m, 1); toast(`Added ${m.name} to cart`); }}>Add</Button>
                       )}
                     </div>
                   );

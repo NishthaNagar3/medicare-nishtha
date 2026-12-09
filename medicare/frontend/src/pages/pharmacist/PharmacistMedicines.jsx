@@ -41,8 +41,8 @@ export default function PharmacistMedicines() {
   const saveEdit = async (e) => {
     e.preventDefault();
     try {
-      await api.put(`/medicines/${editMed.id}`, editMed);
-      toast('Medicine updated');
+      const { data: updated } = await api.put(`/medicines/${editMed.id}`, editMed);
+      toast(`Updated ${updated.name} (${updated.stock} units in stock)`);
       setEditMed(null);
       load();
     } catch (ex) {
@@ -82,6 +82,15 @@ export default function PharmacistMedicines() {
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  useEffect(() => {
+    const onBot = (e) => {
+      if (e.detail?.action === 'filter_out_expired') setFilter('Out / Expired');
+      else if (e.detail?.action === 'export_inventory_csv') exportCsv();
+    };
+    window.addEventListener('medicare:bot-action', onBot);
+    return () => window.removeEventListener('medicare:bot-action', onBot);
+  }, [meds, filter]);
 
   return (
     <div className="space-y-5">

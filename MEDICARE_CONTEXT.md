@@ -87,6 +87,7 @@ CancardAssessment/
 - [x] **Milestone 2:** Role-isolated `Layout.jsx`, collapsible `264px -> 80px` sidebar, Notifications Bell popover, slide-over Patient Cart Drawer (`cbe56f5`).
 - [x] **Milestone 3:** Patient portal (`a51e344`), Doctor/Pharmacist/Admin portals + modals + animated SVG line & donut charts (`0f80b1c`).
 - [x] **Milestone 4:** `MediBot.jsx` + `POST /api/ai/chat` integrated; `npm run build` (`vite build`) passed (`124` modules, 0 errors); `node medicare/docs/smoke.js` passed all 8 checks against PostgreSQL (401, 4-role logins, 403 isolation, review guard, calendar, 409 double-book, 400 qty>stock, stock decrement, order delivery, admin stats/7d/patients `total_visits`/CSV, MediBot role & clinical safety checks).
+- [x] **UI Blueprint & Dark Mode Alignment:** Polished dark-mode glass blending (deep teal-obsidian inputs/surfaces/modals on `#061016` canvas), `#toast` top-20 right-6 z-95 clinical teal pill with blinking emerald dot & exact action messages, 3-orb + 48px `32s` drifting `#ambient-bg`, MediBot custom SVG robot (ear pods, blinking visor eyes, cheeks) + role-scoped executable UI actions across all 5 views, and Admin chart hover/tooltip enhancements.
 - [x] **DB Dump & Restore:** Clean UTF-8 `medicare_dump.sql` + `seed.sql` verified via `psql -v ON_ERROR_STOP=1`.
 
 ### Known Limitations & Remaining User Steps

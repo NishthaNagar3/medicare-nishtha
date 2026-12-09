@@ -113,8 +113,8 @@ export default function AdminDashboard() {
       pct: Math.round(pct),
       startAngle,
       endAngle,
-      dx: Math.cos(rad) * 7,
-      dy: Math.sin(rad) * 7
+      dx: Math.cos(rad) * 8,
+      dy: Math.sin(rad) * 8
     };
   });
 
@@ -215,7 +215,7 @@ export default function AdminDashboard() {
                     <circle
                       cx={p.x}
                       cy={p.y}
-                      r={isHover ? 6.5 : 4}
+                      r={isHover ? 7 : 4.5}
                       fill={isHover ? '#F59E0B' : '#0F766E'}
                       stroke="#FFFFFF"
                       strokeWidth="2"
@@ -231,12 +231,12 @@ export default function AdminDashboard() {
 
             {hoveredPt && (
               <div
-                className="glass-modal absolute top-2 right-2 px-3 py-2 rounded-xl text-xs pointer-events-none"
-                style={{ minWidth: '165px' }}
+                className="bg-slate-900 text-white border border-teal-400/30 shadow-xl absolute top-2 right-2 px-3 py-2 rounded-xl text-xs pointer-events-none"
+                style={{ minWidth: '170px' }}
               >
                 <div className="font-bold">{hoveredPt.fullDate || hoveredPt.date} ({hoveredPt.dayLabel})</div>
-                <div className="text-[#0F766E] dark:text-[#14B8A6] font-bold">{hoveredPt.count} appointment(s)</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">{clinicalNote(hoveredPt.count)}</div>
+                <div className="text-[#5EEAD4] font-bold">{hoveredPt.count} appointment(s)</div>
+                <div className="text-[11px] text-slate-300">{clinicalNote(hoveredPt.count)}</div>
               </div>
             )}
           </div>

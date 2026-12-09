@@ -23,6 +23,17 @@ export default function LabTests() {
 
   useEffect(() => { load(); }, []);
 
+  useEffect(() => {
+    const onBot = (e) => {
+      if (e.detail?.action === 'open_lab_report') {
+        const ready = bookings.find((b) => b.status === 'REPORT_READY');
+        if (ready) openReport(ready);
+      }
+    };
+    window.addEventListener('medicare:bot-action', onBot);
+    return () => window.removeEventListener('medicare:bot-action', onBot);
+  }, [bookings]);
+
   const bookTest = async (testId) => {
     try {
       await api.post('/lab-bookings', { lab_test_id: testId, booking_date: bookingDate });

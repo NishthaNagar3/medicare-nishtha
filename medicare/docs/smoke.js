@@ -141,7 +141,7 @@ async function run() {
   assert(aiSafety.status === 200 && aiSafety.body.reply.includes('Clinical Safety Notice'), 'Expected MediBot safety guard');
 
   const aiAdmin = await req('/ai/chat', { method: 'POST', headers: auth(admin.token), body: JSON.stringify({ message: 'Summarize hospital metrics' }) });
-  assert(aiAdmin.status === 200 && aiAdmin.body.reply.includes('Hospital snapshot'), 'Expected Admin MediBot summary');
+  assert(aiAdmin.status === 200 && aiAdmin.body.reply.includes('Hospital summary'), 'Expected Admin MediBot summary');
 
   console.log('ALL SMOKE TESTS PASSED!');
 }

@@ -104,7 +104,7 @@ export default function BookAppointment() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-[#F0FDFA] rounded-xl border border-teal-100 p-5 flex flex-col justify-between">
+        <div className="glass-card rounded-xl p-5 flex flex-col justify-between bg-[#F0FDFA]/85 dark:bg-[#0D232E]/80">
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-bold text-slate-800 text-sm">{monthLabel}</h2>
@@ -132,12 +132,12 @@ export default function BookAppointment() {
                     onClick={() => setSelectedDate(d.date)}
                     className={`w-9 h-9 mx-auto rounded-full text-xs font-semibold transition flex items-center justify-center ${
                       disabled
-                        ? 'bg-slate-200/70 text-slate-400 cursor-not-allowed'
+                        ? 'bg-slate-200/70 dark:bg-slate-800/60 text-slate-400 dark:text-slate-600 cursor-not-allowed'
                         : active
-                        ? 'bg-[#0F766E] text-white shadow-sm'
+                        ? 'bg-[#0F766E] dark:bg-[#14B8A6] text-white dark:text-slate-950 shadow-sm'
                         : d.fullyBooked
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-white text-slate-800 hover:bg-teal-100 border border-teal-200'
+                        ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                        : 'bg-white dark:bg-[#0B1F28] text-slate-800 dark:text-slate-100 hover:bg-teal-100 dark:hover:bg-teal-900/50 border border-teal-200 dark:border-teal-400/25'
                     }`}
                   >
                     {dayNum}
@@ -168,10 +168,10 @@ export default function BookAppointment() {
                     onClick={() => setSelectedSlot(s.time)}
                     className={`py-2.5 px-3 rounded-lg text-xs font-semibold border transition flex items-center justify-between ${
                       !s.available
-                        ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                        ? 'bg-slate-100 dark:bg-slate-800/70 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-700 cursor-not-allowed'
                         : active
-                        ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                        : 'bg-white text-[#0F766E] border-[#0F766E] hover:bg-[#F0FDFA]'
+                        ? 'bg-[#0F766E] dark:bg-[#14B8A6] text-white dark:text-slate-950 border-[#0F766E] dark:border-[#14B8A6]'
+                        : 'bg-white dark:bg-[#0D232E] text-[#0F766E] dark:text-[#14B8A6] border-[#0F766E] dark:border-teal-400/35 hover:bg-[#F0FDFA] dark:hover:bg-teal-950/50'
                     }`}
                   >
                     <span>{s.time}</span>

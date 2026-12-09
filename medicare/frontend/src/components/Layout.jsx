@@ -44,12 +44,14 @@ const NAV = {
 
 export function Sidebar({ open, onClose, collapsed, setCollapsed }) {
   const { user, logout } = useAuth();
+  const { toast } = useToast();
   const navigate = useNavigate();
   const items = NAV[user?.role] || [];
   const brand = user?.role === 'ADMIN' ? '+ MediCare Admin' : '+ MediCare';
 
   const handleLogout = () => {
     logout();
+    toast('Signed out securely');
     navigate('/login');
   };
 
@@ -132,7 +134,7 @@ export function Sidebar({ open, onClose, collapsed, setCollapsed }) {
                 onClick={handleLogout}
                 className="w-full py-2 px-3 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition"
               >
-                Sign Out
+                → Sign Out
               </button>
             </div>
           )}
@@ -192,7 +194,16 @@ export default function Layout() {
   }, [user?.role]);
 
   const unreadCount = alerts.filter((a) => !readIds.has(a.id)).length;
-  const markAllRead = () => setReadIds(new Set(alerts.map((a) => a.id)));
+  const markAllRead = () => {
+    setReadIds(new Set(alerts.map((a) => a.id)));
+    toast('All notifications marked as read');
+  };
+
+  const handleToggleTheme = () => {
+    const nextIsDark = !dark;
+    toggleTheme();
+    toast(nextIsDark ? 'Dark clinical theme enabled' : 'Light clinical theme enabled');
+  };
 
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
   const cartTotal = cart.reduce((s, i) => s + Number(i.price) * i.qty, 0);
@@ -202,7 +213,7 @@ export default function Layout() {
     setCheckingOut(true);
     try {
       await api.post('/orders', { items: cart.map((c) => ({ medicine_id: c.id, qty: c.qty })) });
-      toast('Order placed & stock updated atomically');
+      toast('Order placed! Inventory decremented atomically.');
       clearCart();
       setCartOpen(false);
       navigate('/patient/pharmacy');
@@ -221,7 +232,7 @@ export default function Layout() {
         <header className="glass-card border-b border-teal-900/10 dark:border-teal-400/15 px-4 lg:px-6 h-16 flex items-center justify-between sticky top-0 z-20 rounded-none">
           <div className="flex items-center gap-3 min-w-0">
             <button
-              className="md:hidden px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-semibold"
+              className="md:hidden px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-teal-400/20 text-sm font-semibold"
               onClick={() => setOpen(true)}
             >
               ☰
@@ -239,8 +250,8 @@ export default function Layout() {
           <div className="flex items-center gap-2.5 relative">
             <button
               type="button"
-              onClick={toggleTheme}
-              className="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0F766E] transition"
+              onClick={handleToggleTheme}
+              className="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-[#0D232E]/85 border border-slate-200 dark:border-teal-400/25 text-xs font-semibold text-slate-700 dark:text-slate-100 hover:border-[#0F766E] transition"
             >
               {dark ? '☀️ Light' : '🌙 Dark'}
             </button>
@@ -249,24 +260,24 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => setCartOpen(true)}
-                className="px-3 py-1.5 rounded-lg bg-[#0F2A3D] hover:bg-[#163a54] text-white text-xs font-semibold transition"
+                className="px-3 py-1.5 rounded-lg bg-[#0F2A3D] hover:bg-[#163a54] border border-white/10 text-white text-xs font-semibold transition"
               >
-                Cart ({cartCount})
+                🛒 Cart ({cartCount})
               </button>
             )}
 
             <button
               type="button"
               onClick={() => setNotifOpen((v) => !v)}
-              className="px-3 py-1.5 rounded-full bg-[#F0FDFA] dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/30 text-[#0F766E] dark:text-[#14B8A6] text-xs font-semibold flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-full bg-[#F0FDFA] dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/30 text-[#0F766E] dark:text-[#14B8A6] text-xs font-semibold flex items-center gap-1.5 transition"
             >
               <span>🔔</span>
-              <span>{unreadCount}</span>
+              <span>{unreadCount} notif ▾</span>
             </button>
 
             {notifOpen && (
-              <div className="glass-modal absolute right-0 top-12 w-80 rounded-2xl p-4 z-40 text-xs space-y-2">
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+              <div className="glass-modal absolute right-0 top-12 w-80 rounded-2xl p-4 z-40 text-xs space-y-2 transition-all duration-200">
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-teal-400/20 pb-2">
                   <span className="font-bold text-sm">Notifications ({unreadCount})</span>
                   {alerts.length > 0 && (
                     <button onClick={markAllRead} className="text-[#0F766E] dark:text-[#14B8A6] font-semibold hover:underline">
@@ -288,11 +299,11 @@ export default function Layout() {
                           }}
                           className={`w-full text-left p-2.5 rounded-xl border transition ${
                             isRead
-                              ? 'border-slate-100 dark:border-slate-800 opacity-65'
-                              : 'border-teal-200/70 dark:border-teal-500/30 bg-[#F0FDFA]/80 dark:bg-teal-950/30 font-medium'
+                              ? 'border-slate-100 dark:border-teal-400/10 opacity-65'
+                              : 'border-teal-200/70 dark:border-teal-500/30 bg-[#F0FDFA]/80 dark:bg-teal-950/40 font-medium'
                           }`}
                         >
-                          {a.text}
+                          • {a.text}
                         </button>
                       );
                     })}
@@ -311,13 +322,13 @@ export default function Layout() {
       </div>
 
       {user?.role === 'PATIENT' && cartOpen && (
-        <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-50 flex justify-end" onClick={() => setCartOpen(false)}>
+        <div className="fixed inset-0 bg-slate-950/55 backdrop-blur-sm z-50 flex justify-end" onClick={() => setCartOpen(false)}>
           <div
             className="glass-modal w-full max-w-sm h-full p-6 flex flex-col justify-between rounded-l-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-4 overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-teal-400/20 pb-3">
                 <h3 className="text-lg font-bold">Pharmacy Cart ({cartCount})</h3>
                 <button onClick={() => setCartOpen(false)} className="text-slate-400 text-lg">✕</button>
               </div>
@@ -328,15 +339,15 @@ export default function Layout() {
               ) : (
                 <div className="space-y-3">
                   {cart.map((c) => (
-                    <div key={c.id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-xs">
+                    <div key={c.id} className="p-3 rounded-xl border border-slate-200 dark:border-teal-400/20 flex items-center justify-between gap-2 text-xs">
                       <div>
                         <div className="font-bold">{c.name}</div>
                         <div className="text-slate-500">₹{c.price} each</div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <button onClick={() => updateCartQty(c.id, c.qty - 1)} className="w-6 h-6 rounded border border-slate-300 dark:border-slate-600">-</button>
+                        <button onClick={() => updateCartQty(c.id, c.qty - 1)} className="w-6 h-6 rounded border border-slate-300 dark:border-teal-400/30">-</button>
                         <span className="w-5 text-center font-semibold">{c.qty}</span>
-                        <button onClick={() => updateCartQty(c.id, c.qty + 1)} className="w-6 h-6 rounded border border-slate-300 dark:border-slate-600">+</button>
+                        <button onClick={() => updateCartQty(c.id, c.qty + 1)} className="w-6 h-6 rounded border border-slate-300 dark:border-teal-400/30">+</button>
                       </div>
                     </div>
                   ))}
@@ -344,7 +355,7 @@ export default function Layout() {
               )}
             </div>
 
-            <div className="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3">
+            <div className="border-t border-slate-200 dark:border-teal-400/20 pt-4 space-y-3">
               <div className="flex justify-between font-bold text-sm">
                 <span>Total</span>
                 <span>₹{cartTotal.toFixed(2)}</span>

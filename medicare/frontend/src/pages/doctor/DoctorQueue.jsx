@@ -34,6 +34,20 @@ export default function DoctorQueue() {
     api.get('/lab-tests', { params: { limit: 100 } }).then((r) => setLabTests(r.data.data || [])).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const onBot = (e) => {
+      if (e.detail?.action === 'open_write_rx') {
+        const target = queue.find((q) => !q.prescription_id && q.status !== 'NO_SHOW') || queue[0];
+        if (target) { setRxAppt(target); setRxItems([]); setNotes(''); setMedSearch(''); setRxLabId(''); }
+      } else if (e.detail?.action === 'open_order_lab') {
+        const target = queue[0];
+        if (target) { setLabAppt(target); setSelectedLabId(labTests[0]?.id || ''); }
+      }
+    };
+    window.addEventListener('medicare:bot-action', onBot);
+    return () => window.removeEventListener('medicare:bot-action', onBot);
+  }, [queue, labTests]);
+
   const updateStatus = async (id, status) => {
     try {
       await api.put(`/appointments/${id}/status`, { status });
@@ -53,7 +67,7 @@ export default function DoctorQueue() {
     e.preventDefault();
     if (!rxItems.length) return toast('Add at least one medicine', 'error');
     try {
-      await api.post('/prescriptions', { appointment_id: rxAppt.id, notes, items: rxItems });
+      const { data: createdRx } = await api.post('/prescriptions', { appointment_id: rxAppt.id, notes, items: rxItems });
       if (rxLabId) {
         await api.post('/lab-bookings', {
           lab_test_id: Number(rxLabId),
@@ -61,7 +75,7 @@ export default function DoctorQueue() {
           booking_date: new Date().toISOString().slice(0, 10)
         });
       }
-      toast(rxLabId ? 'Prescription saved & lab test ordered' : 'Prescription saved');
+      toast(`Signed RX-${createdRx.id} for ${rxAppt.patient_name}`);
       setRxAppt(null);
       setRxItems([]);
       setNotes('');

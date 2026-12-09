@@ -40,7 +40,7 @@ export default function Pharmacy() {
         prescription_id: rxId ? Number(rxId) : null,
         items: cart.map((c) => ({ medicine_id: c.id, qty: c.qty }))
       });
-      toast('Order placed successfully');
+      toast('Order placed! Inventory decremented atomically.');
       clearCart();
       loadMeds(page);
       loadOrders();
@@ -101,7 +101,7 @@ export default function Pharmacy() {
                     </div>
                     <Button
                       disabled={disabled}
-                      onClick={() => { addToCart(m, 1); toast(`Added ${m.name}`); }}
+                      onClick={() => { addToCart(m, 1); toast(`Added ${m.name} to cart`); }}
                       className="w-full"
                     >
                       {disabled ? 'Unavailable' : 'Add to Cart'}
