@@ -105,12 +105,12 @@ export default function PharmacistMedicines() {
       <Card>
         <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-3">Add New Medicine</h2>
         <form onSubmit={addMed} className="grid sm:grid-cols-3 gap-3 text-sm">
-          <input placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required className="px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg" />
-          <input placeholder="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} required className="px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg" />
-          <input placeholder="Price (₹)" type="number" min={0} step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required className="px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg" />
-          <input placeholder="Stock" type="number" min={0} value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required className="px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg" />
-          <input type="date" value={form.expiry_date} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} required className="px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg" />
-          <input placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg" />
+          <input placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required className="px-3 py-2 border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 rounded-lg" />
+          <input placeholder="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} required className="px-3 py-2 border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 rounded-lg" />
+          <input placeholder="Price (₹)" type="number" min={0} step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required className="px-3 py-2 border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 rounded-lg" />
+          <input placeholder="Stock" type="number" min={0} value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required className="px-3 py-2 border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 rounded-lg" />
+          <input type="date" value={form.expiry_date} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} required className="px-3 py-2 border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 rounded-lg" />
+          <input placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="px-3 py-2 border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 rounded-lg" />
           <div className="sm:col-span-3">
             <Button type="submit">Add Medicine +</Button>
           </div>
@@ -119,7 +119,7 @@ export default function PharmacistMedicines() {
 
       <Card className="space-y-4">
         <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search inventory..." className="flex-1 px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search inventory..." className="flex-1 px-3.5 py-2 border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 rounded-lg text-sm" />
           <Button type="submit" variant="navy">Search</Button>
         </form>
 

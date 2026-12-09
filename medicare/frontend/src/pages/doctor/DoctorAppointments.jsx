@@ -62,7 +62,7 @@ export default function DoctorAppointments() {
       </div>
       <Card className="space-y-3">
         <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient or reason..." className="flex-1 px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient or reason..." className="flex-1 px-3.5 py-2 border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 rounded-lg text-sm" />
           <Button type="submit">Search</Button>
         </form>
         <div className="flex flex-wrap gap-2">

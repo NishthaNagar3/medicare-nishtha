@@ -70,13 +70,13 @@ export default function LabTests() {
         </div>
         <div className="flex items-center gap-2 text-xs">
           <span className="font-semibold text-slate-600 dark:text-slate-300">Booking Date:</span>
-          <input type="date" value={bookingDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setBookingDate(e.target.value)} className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+          <input type="date" value={bookingDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setBookingDate(e.target.value)} className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white dark:bg-[#08161E]" />
         </div>
       </div>
 
       <Card>
         <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search lab tests..." className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search lab tests..." className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm" />
           <Button type="submit">Search</Button>
         </form>
       </Card>

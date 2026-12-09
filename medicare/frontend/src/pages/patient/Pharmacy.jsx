@@ -66,7 +66,7 @@ export default function Pharmacy() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search medicines or category..."
-                className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 text-sm"
+                className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm"
               />
               <Button type="submit">Search</Button>
             </form>
@@ -159,7 +159,7 @@ export default function Pharmacy() {
             ) : (
               <div className="space-y-2.5">
                 {orders.map((o) => (
-                  <div key={o.id} className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 text-xs space-y-1">
+                  <div key={o.id} className="p-2.5 rounded-lg bg-slate-50/90 dark:bg-[#0D232E]/80 border border-slate-200/70 dark:border-teal-400/20 text-xs space-y-1">
                     <div className="flex justify-between items-center">
                       <span className="font-bold">Order #{o.id}</span>
                       <StatusPill status={o.status} />

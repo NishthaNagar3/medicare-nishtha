@@ -71,7 +71,7 @@ export default function MyPrescriptions() {
 
       <Card>
         <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by doctor or clinical notes..." className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by doctor or clinical notes..." className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm" />
           <Button type="submit">Search</Button>
         </form>
       </Card>
@@ -137,7 +137,7 @@ export default function MyPrescriptions() {
                   </table>
                 </div>
 
-                <div className="bg-slate-50 dark:bg-slate-800/60 rounded-lg p-3 text-xs">
+                <div className="bg-slate-50/90 dark:bg-[#0D232E]/80 border border-slate-200/70 dark:border-teal-400/20 rounded-lg p-3 text-xs">
                   <strong>Advice:</strong> {activeRx.notes || 'Follow prescribed dosage.'}
                 </div>
                 <div className="text-[11px] text-slate-400 italic pt-2 border-t border-slate-200 dark:border-slate-700">
@@ -170,7 +170,7 @@ export default function MyPrescriptions() {
                         )}
                       </div>
                       {unavailable ? (
-                        <button disabled className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 text-xs font-semibold cursor-not-allowed">
+                        <button disabled className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#08161E]/75 text-slate-400 dark:text-slate-500 text-xs font-semibold cursor-not-allowed">
                           Notify
                         </button>
                       ) : (

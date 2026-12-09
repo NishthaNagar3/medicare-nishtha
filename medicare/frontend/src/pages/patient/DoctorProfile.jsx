@@ -67,7 +67,7 @@ export default function DoctorProfile() {
           {doc.reviews?.length ? (
             <div className="space-y-3">
               {doc.reviews.map((r) => (
-                <div key={r.id} className="p-3.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div key={r.id} className="p-3.5 rounded-lg bg-slate-50/90 dark:bg-[#0D232E]/80 border border-slate-200/70 dark:border-teal-400/20">
                   <div className="flex justify-between text-xs font-semibold">
                     <span className="text-slate-800">{r.patient_name}</span>
                     <span className="text-amber-500">{'★'.repeat(r.rating)}</span>

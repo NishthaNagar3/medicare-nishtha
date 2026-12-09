@@ -38,7 +38,7 @@ export default function Register() {
         <form onSubmit={handleSubmit(onSubmit)} className="mt-5 grid sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
-            <input {...register('name', { required: 'Name is required' })} className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/70 text-sm" />
+            <input {...register('name', { required: 'Name is required' })} className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm" />
             {errors.name && <p className="text-xs text-red-600 mt-1">{errors.name.message}</p>}
           </div>
 
@@ -50,7 +50,7 @@ export default function Register() {
                 required: 'Email is required',
                 pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email format' }
               })}
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/70 text-sm"
+              className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm"
             />
             {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>}
           </div>
@@ -62,7 +62,7 @@ export default function Register() {
                 required: 'Phone is required',
                 pattern: { value: /^\d{10}$/, message: 'Phone must be 10 digits' }
               })}
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/70 text-sm"
+              className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm"
             />
             {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone.message}</p>}
           </div>
@@ -72,19 +72,19 @@ export default function Register() {
             <input
               type="password"
               {...register('password', { required: 'Password is required', minLength: { value: 6, message: 'Min 6 characters' } })}
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/70 text-sm"
+              className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm"
             />
             {errors.password && <p className="text-xs text-red-600 mt-1">{errors.password.message}</p>}
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Age</label>
-            <input type="number" min={0} {...register('age')} className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/70 text-sm" />
+            <input type="number" min={0} {...register('age')} className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm" />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Gender</label>
-            <select {...register('gender')} className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/70 text-sm">
+            <select {...register('gender')} className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm">
               <option value="">Select</option>
               <option>Female</option>
               <option>Male</option>
@@ -94,12 +94,12 @@ export default function Register() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Blood Group</label>
-            <input {...register('blood_group')} placeholder="O+" className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/70 text-sm" />
+            <input {...register('blood_group')} placeholder="O+" className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm" />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Allergies</label>
-            <input {...register('allergies')} placeholder="None" className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/70 text-sm" />
+            <input {...register('allergies')} placeholder="None" className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm" />
           </div>
 
           <button

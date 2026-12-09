@@ -96,3 +96,7 @@ CancardAssessment/
   1. Restart your backend terminal (`cd medicare/backend; npm start`) and frontend (`cd medicare/frontend; npm run dev`) so the latest `/api/ai/chat` and updated UI are live.
   2. Do a visual walkthrough in Light & Dark modes across all 4 roles and add screenshots to `README.md`.
   3. Record the 3–6 minute voice-over demo video and send the final submission email.
+
+### Latest Sync — UI Blueprint & Dark Mode Blending (`style(ui)`)
+- Normalized dark-mode input/select/textarea, disabled slot/button, and sub-card surfaces across 20 frontend JSX files (`dark:bg-[#08161E]`, `dark:bg-[#0D232E]/80`, `dark:border-teal-400/20`) so Light (`#EAF4F2`) and Dark (`#061016`) glassmorphism blend cohesively without flat slate-grey overrides.
+- Verified production Vite build (`124 modules`), end-to-end `smoke.js` suite (all 8 checks passed including MediBot `/api/ai/chat` clinical safety and role isolation), and clean database reseed (`npm run seed`).

@@ -105,7 +105,7 @@ export default function FindDoctors() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, specialization or symptom..."
-            className="flex-1 min-w-[220px] px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 text-sm focus:outline-none focus:border-[#0F766E]"
+            className="flex-1 min-w-[220px] px-4 py-2.5 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm focus:outline-none focus:border-[#0F766E]"
           />
           <Button type="submit" className="px-5 py-2.5">Search</Button>
           <Button type="button" variant="secondary" onClick={() => setFiltersOpen((v) => !v)}>
@@ -131,20 +131,20 @@ export default function FindDoctors() {
 
         {filtersOpen && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-3 border-t border-slate-200 dark:border-slate-700">
-            <select value={availability} onChange={(e) => setAvailability(e.target.value)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-900">
+            <select value={availability} onChange={(e) => setAvailability(e.target.value)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 text-xs bg-white dark:bg-[#08161E]">
               <option value="">Any Availability</option>
               <option value="today">Available Today</option>
               <option value="tomorrow">Available Tomorrow</option>
             </select>
-            <input type="number" min={0} placeholder="Min Fee (₹)" value={minFee} onChange={(e) => setMinFee(e.target.value)} onBlur={() => fetchDoctors(1, false)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
-            <input type="number" min={0} placeholder="Max Fee (₹)" value={maxFee} onChange={(e) => setMaxFee(e.target.value)} onBlur={() => fetchDoctors(1, false)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
-            <select value={minRating} onChange={(e) => setMinRating(e.target.value)} onBlur={() => fetchDoctors(1, false)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-900">
+            <input type="number" min={0} placeholder="Min Fee (₹)" value={minFee} onChange={(e) => setMinFee(e.target.value)} onBlur={() => fetchDoctors(1, false)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white dark:bg-[#08161E] text-xs" />
+            <input type="number" min={0} placeholder="Max Fee (₹)" value={maxFee} onChange={(e) => setMaxFee(e.target.value)} onBlur={() => fetchDoctors(1, false)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white dark:bg-[#08161E] text-xs" />
+            <select value={minRating} onChange={(e) => setMinRating(e.target.value)} onBlur={() => fetchDoctors(1, false)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 text-xs bg-white dark:bg-[#08161E]">
               <option value="">Min Rating</option>
               <option value="4.5">4.5+ ★</option>
               <option value="4.8">4.8+ ★</option>
             </select>
-            <input type="number" min={0} placeholder="Min Exp (yrs)" value={minExperience} onChange={(e) => setMinExperience(e.target.value)} onBlur={() => fetchDoctors(1, false)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
-            <select value={sort} onChange={(e) => setSort(e.target.value)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-900">
+            <input type="number" min={0} placeholder="Min Exp (yrs)" value={minExperience} onChange={(e) => setMinExperience(e.target.value)} onBlur={() => fetchDoctors(1, false)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white dark:bg-[#08161E] text-xs" />
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 text-xs bg-white dark:bg-[#08161E]">
               <option value="rating">Sort: Rating</option>
               <option value="fees">Sort: Fees (Low→High)</option>
               <option value="experience">Sort: Experience</option>
@@ -215,7 +215,7 @@ export default function FindDoctors() {
               <div className="text-xs font-bold mb-2">Recent Reviews ({profileDoc.reviews?.length || 0})</div>
               <div className="space-y-2 max-h-40 overflow-y-auto">
                 {(profileDoc.reviews || []).map((r) => (
-                  <div key={r.id} className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 text-xs">
+                  <div key={r.id} className="p-2.5 rounded-lg bg-slate-50/90 dark:bg-[#0D232E]/80 border border-slate-200/70 dark:border-teal-400/20 text-xs">
                     <div className="flex justify-between font-semibold">
                       <span>{r.patient_name}</span>
                       <span className="text-amber-500">{'★'.repeat(r.rating)}</span>
@@ -259,7 +259,7 @@ export default function FindDoctors() {
                     onClick={() => setBookSlot(s.time)}
                     className={`py-2 px-2 rounded-lg text-xs font-semibold border transition ${
                       !s.available
-                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700 cursor-not-allowed'
+                        ? 'bg-slate-100 dark:bg-[#08161E]/75 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-teal-400/15 cursor-not-allowed'
                         : bookSlot === s.time
                         ? 'bg-[#0F766E] text-white border-[#0F766E]'
                         : 'border-[#0F766E] text-[#0F766E] hover:bg-[#F0FDFA]'

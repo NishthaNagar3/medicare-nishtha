@@ -204,7 +204,7 @@ export default function DoctorQueue() {
 
             <form onSubmit={submitRx} className="space-y-3">
               {rxItems.map((it, idx) => (
-                <div key={it.medicine_id} className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 text-xs items-center">
+                <div key={it.medicine_id} className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-2.5 rounded-lg bg-slate-50/90 dark:bg-[#0D232E]/80 border border-slate-200/70 dark:border-teal-400/20 text-xs items-center">
                   <div className="col-span-2 sm:col-span-1 font-semibold">{it.name}</div>
                   <input value={it.dose} onChange={(e) => { const c = [...rxItems]; c[idx].dose = e.target.value; setRxItems(c); }} placeholder="Dose" className="px-2 py-1 border border-slate-200 dark:border-slate-700 rounded bg-white dark:bg-slate-900" required />
                   <input value={it.frequency} onChange={(e) => { const c = [...rxItems]; c[idx].frequency = e.target.value; setRxItems(c); }} placeholder="Freq" className="px-2 py-1 border border-slate-200 dark:border-slate-700 rounded bg-white dark:bg-slate-900" required />
@@ -227,7 +227,7 @@ export default function DoctorQueue() {
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Optional Lab Requisition</label>
-                <select value={rxLabId} onChange={(e) => setRxLabId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+                <select value={rxLabId} onChange={(e) => setRxLabId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white dark:bg-[#08161E] text-sm">
                   <option value="">None</option>
                   {labTests.map((t) => <option key={t.id} value={t.id}>{t.name} (₹{t.price})</option>)}
                 </select>
@@ -243,7 +243,7 @@ export default function DoctorQueue() {
 
       <Modal open={!!labAppt} onClose={() => setLabAppt(null)} title={labAppt ? `Order Lab Test — ${labAppt.patient_name}` : ''} maxWidth="max-w-md">
         <form onSubmit={submitLab} className="space-y-4">
-          <select value={selectedLabId} onChange={(e) => setSelectedLabId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+          <select value={selectedLabId} onChange={(e) => setSelectedLabId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white dark:bg-[#08161E] text-sm">
             {labTests.map((t) => <option key={t.id} value={t.id}>{t.name} (₹{t.price})</option>)}
           </select>
           <div className="flex justify-end gap-2">

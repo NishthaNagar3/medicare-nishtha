@@ -132,7 +132,7 @@ export default function BookAppointment() {
                     onClick={() => setSelectedDate(d.date)}
                     className={`w-9 h-9 mx-auto rounded-full text-xs font-semibold transition flex items-center justify-center ${
                       disabled
-                        ? 'bg-slate-200/70 dark:bg-slate-800/60 text-slate-400 dark:text-slate-600 cursor-not-allowed'
+                        ? 'bg-slate-200/70 dark:bg-[#08161E]/75 text-slate-400 dark:text-slate-500 cursor-not-allowed'
                         : active
                         ? 'bg-[#0F766E] dark:bg-[#14B8A6] text-white dark:text-slate-950 shadow-sm'
                         : d.fullyBooked
@@ -168,7 +168,7 @@ export default function BookAppointment() {
                     onClick={() => setSelectedSlot(s.time)}
                     className={`py-2.5 px-3 rounded-lg text-xs font-semibold border transition flex items-center justify-between ${
                       !s.available
-                        ? 'bg-slate-100 dark:bg-slate-800/70 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-700 cursor-not-allowed'
+                        ? 'bg-slate-100 dark:bg-[#08161E]/75 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-teal-400/15 cursor-not-allowed'
                         : active
                         ? 'bg-[#0F766E] dark:bg-[#14B8A6] text-white dark:text-slate-950 border-[#0F766E] dark:border-[#14B8A6]'
                         : 'bg-white dark:bg-[#0D232E] text-[#0F766E] dark:text-[#14B8A6] border-[#0F766E] dark:border-teal-400/35 hover:bg-[#F0FDFA] dark:hover:bg-teal-950/50'

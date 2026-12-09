@@ -91,7 +91,7 @@ export default function MyAppointments() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by doctor, specialization, or reason..."
-            className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/60 text-sm"
+            className="flex-1 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-teal-400/20 bg-white/85 dark:bg-[#08161E]/85 text-sm"
           />
           <Button type="submit">Search</Button>
         </form>
