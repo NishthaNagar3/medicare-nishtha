@@ -4,6 +4,21 @@ A role-based, full-stack Hospital & Pharmacy Management System web application w
 
 All data comes from a real PostgreSQL database through authenticated REST APIs. Nothing is hard-coded in the frontend.
 
+## Table of Contents
+* [1. Problem Statement](#-problem-statement)
+* [2. Tech Stack & Versions](#tech-stack--versions)
+* [3. Screenshots](#screenshots)
+* [4. 10-Minute Setup](#10-minute-setup)
+  * [Database Restore (or Fresh Seed)](#1-database-restore-or-fresh-seed)
+  * [Backend (`http://localhost:5000`)](#2-backend-httplocalhost5000)
+  * [Frontend (`http://localhost:5173`)](#3-frontend-httplocalhost5173)
+* [5. Demo Logins](#demo-logins)
+* [6. Folder Structure](#folder-structure)
+* [7. Key Features](#key-features)
+* [8. Edge Cases Handled](#edge-cases-handled)
+* [9. Limitations](#limitations)
+
+
 ## 📌 Problem Statement
 Many hospitals and clinics still run on paper, phone calls, and WhatsApp:
 
@@ -21,8 +36,20 @@ Many hospitals and clinics still run on paper, phone calls, and WhatsApp:
 - **Backend**: Node.js v20+, Express 4, JWT (`jsonwebtoken`), `bcrypt`, `pg` (raw SQL), `cors`
 - **Database**: PostgreSQL 15+ (dumped & verified with PostgreSQL 19; compatible restore SQL)
 
-## 10-Minute Setup
+## Screenshots
+- **Login Page**
+  
+- **Patient Portal**
 
+- **Doctor Portal**
+
+- **Pharmacist Portal**
+
+- **Admin Portal**
+
+- **MediBot Assisstant**
+
+## 10-Minute Setup
 ### 1. Database Restore (or Fresh Seed)
 Option A — Restore from dump:
 ```powershell
@@ -77,10 +104,13 @@ README.md
 ```
 
 ## Key Features
-- **Patient Portal**: Symptom-aware doctor search & filters, slot booking with double-booking prevention, appointment reschedule/cancel, digital prescriptions (print + one-click order), pharmacy cart & checkout, diagnostic lab tests, profile & doctor reviews.
-- **Doctor Portal**: Today's patient queue, mark Complete/No-show, write multi-item prescriptions, order lab tests.
-- **Pharmacist Portal**: Medicines inventory CRUD with low-stock/out-of-stock/expired alerts, order fulfilment, lab report status updates.
-- **Admin Portal**: Hospital KPIs, 7-day appointment bar chart, department distribution donut, doctor/patient account activation, CSV export.
+- **Patient Portal**: Symptom-aware doctor search & filters, slot booking with double-booking prevention, appointment reschedule/cancel, digital prescriptions (print PDF + one-click order), pharmacy cart & atomic checkout, diagnostic lab tests & downloadable reports, profile & allergy alerts, and doctor reviews.
+- **Doctor Portal**: Today's patient queue with allergy flags, mark Complete/No-show, write multi-item digital prescriptions with formulary search, order lab tests, and view patient diagnostic reports.
+- **Pharmacist Portal**: Medicines inventory CRUD with In Stock / Low Stock / Out Of Stock / Expired alerts & CSV export, order fulfilment & stock-restoring cancellation, and lab booking status progression (Booked → Sample Collected → Report Ready).
+- **Admin Portal**: Live hospital KPIs, interactive 7-day appointment chart & department distribution donut chart, side-by-side doctor & pharmacist onboarding/activation, hospital-wide appointments/orders/prescriptions oversight, and CSV report export.
+- **MediBot AI Assistant (Role-Scoped Chatbot)**: Persistent floating chatbot available across Login and all four portals (Patient, Doctor, Pharmacist, Admin) with role-specific quick chips, guided workflow navigation, allergy/stock alert lookup, and issue resolution while preserving strict role isolation.
+- **Adaptive Clinical UI & Micro-Interactions**: Light/Dark glassmorphism theme toggle, collapsible zero-clipping sidebar (264px → 80px), expandable real-time notifications popover, and floating status toasts.
+
 
 ## Edge Cases Handled
 - **Simultaneous Booking**: Enforced via PostgreSQL partial unique index `(doctor_id, appointment_date, slot_time) WHERE status <> 'CANCELLED'` plus `23505` error handling returning `409 Slot already booked`, and overlap check per patient.
