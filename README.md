@@ -4,6 +4,35 @@ A role-based, full-stack Hospital & Pharmacy Management System web application w
 
 All data comes from a real PostgreSQL database through authenticated REST APIs. Nothing is hard-coded in the frontend.
 
+## Table of Contents
+* [1. Problem Statement](#-problem-statement)
+* [2. Tech Stack & Versions](#tech-stack--versions)
+* [3. 10-Minute Setup](#10-minute-setup)
+  * [Database Restore (or Fresh Seed)](#1-database-restore-or-fresh-seed)
+  * [Backend (`http://localhost:5000`)](#2-backend-httplocalhost5000)
+  * [Frontend (`http://localhost:5173`)](#3-frontend-httplocalhost5173)
+* [4. Demo Logins](#demo-logins)
+* [5. Folder Structure](#folder-structure)
+* [6. Key Features](#key-features)
+* [7. Edge Cases Handled](#edge-cases-handled)
+* [8. Screenshots](#screenshots)
+* [9. Limitations](#limitations)
+
+  
+## Table of Contents
+1. Problem Statement
+2. Tech Stack & Versions
+3. 10-Minute Setup
+    - Database Restore (or Fresh Seed)
+    - Backend (http://localhost:5000)
+    -  Frontend (http://localhost:5000 / http://localhost:5173)
+4. Demo Logins
+5. Folder Structure
+6. Key Features
+7. Edge Cases Handled
+8. Screenshots
+9. Limitations
+
 ## 📌 Problem Statement
 Many hospitals and clinics still run on paper, phone calls, and WhatsApp:
 
